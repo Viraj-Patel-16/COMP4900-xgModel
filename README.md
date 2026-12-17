@@ -139,6 +139,21 @@ Each base model is fixed. Fit Platt scaling (a sigmoid on clipped raw log-odds w
 
 The script writes five self-contained model/calibrator bundles under `models/calibrated/`, a `selection.json` with the fixed selections and artifact hashes, and `results/calibration/validation_scores.csv` containing all 15 variants. Log-loss probabilities are clipped to [1e-12, 1-1e-12]; Brier scores use the original probabilities.
 
+## Held-out evaluation
+
+After freezing the validation-selected methods and saving the calibrated artifacts, run:
+
+```bash
+python -m src.evaluate
+python -m pytest -q
+```
+
+All 15 variants are evaluated on the same non-penalty test shots. The primary selected variant remains the one chosen by validation log-loss; the test results must not be used to reselect models. The provider comparison uses the identical subset with available StatsBomb xG. Since the provider's training split is not known, its scores are a reference rather than proof of a fully independent head-to-head benchmark.
+
+The evaluation outputs are written to `results/evaluation/`: shot-level predictions, log-loss and Brier scores overall and by competition and shot type, ten equal-width reliability bins (including shot and goal counts), reliability diagrams per model and a matched provider comparison, separate penalty scores and a summary of the evaluated sample. Bins with zero shots have no observed rate. Small groups and sparse bins require cautious interpretation.
+
+Before loading the calibrated bundles, the evaluation verifies the frozen dataset and manifest hashes and calibrated artifact hashes. Load only trusted joblib files. Match-level bootstrap uncertainty and controlled ablation summaries are subsequent analysis steps.
+
 ## Status
 
-Data ingestion, feature engineering, splitting, training and calibration code are implemented. Full-corpus execution, final split selection, trained artifacts and held-out evaluation remain pending.
+Data ingestion, feature engineering, splitting, training, calibration and held-out evaluation code are implemented. Full-corpus execution, final split selection, trained artifacts, experimental results and uncertainty analysis remain pending.
