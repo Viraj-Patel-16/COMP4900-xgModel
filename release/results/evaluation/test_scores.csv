@@ -1,0 +1,187 @@
+scope,group_type,group,variant,shots,goals,matches,log_loss,brier
+all,overall,all,logistic_geometry_raw,21945,2326,892,0.3047914788802087,0.08698815018403826
+all,overall,all,logistic_geometry_platt,21945,2326,892,0.3048904530114958,0.08704542261763439
+all,overall,all,logistic_geometry_isotonic,21945,2326,892,0.3068383649593801,0.08715546542207198
+all,overall,all,logistic_event_raw,21945,2326,892,0.29126410197601904,0.08340931620776029
+all,overall,all,logistic_event_platt,21945,2326,892,0.29146068763641875,0.08348436773484116
+all,overall,all,logistic_event_isotonic,21945,2326,892,0.295473779204625,0.08350364636040847
+all,overall,all,logistic_full_raw,21945,2326,892,0.2801739885078121,0.07990823675636008
+all,overall,all,logistic_full_platt,21945,2326,892,0.2801205583387842,0.0799083318761308
+all,overall,all,logistic_full_isotonic,21945,2326,892,0.28489601311235446,0.08020381418696262
+all,overall,all,boosting_event_raw,21945,2326,892,0.28963579533731915,0.08324664917049786
+all,overall,all,boosting_event_platt,21945,2326,892,0.2901377591863781,0.08340799578681904
+all,overall,all,boosting_event_isotonic,21945,2326,892,0.2911149012227417,0.08368109676581525
+all,overall,all,boosting_full_raw,21945,2326,892,0.2759748035100818,0.07928047296761137
+all,overall,all,boosting_full_platt,21945,2326,892,0.2760496816997592,0.07932815778071253
+all,overall,all,boosting_full_isotonic,21945,2326,892,0.2794568234601729,0.07963627376667495
+all,competition,7,logistic_geometry_raw,10235,1027,435,0.2896836574414293,0.08214656290697597
+all,competition,7,logistic_geometry_platt,10235,1027,435,0.2896817571171828,0.08214969093402252
+all,competition,7,logistic_geometry_isotonic,10235,1027,435,0.2876232405465041,0.08176032134205037
+all,competition,7,logistic_event_raw,10235,1027,435,0.2736181511116722,0.07768817746095133
+all,competition,7,logistic_event_platt,10235,1027,435,0.27339651066892584,0.0776146193889577
+all,competition,7,logistic_event_isotonic,10235,1027,435,0.27390998695159874,0.07774610707095607
+all,competition,7,logistic_full_raw,10235,1027,435,0.2599968738650808,0.07392587041121693
+all,competition,7,logistic_full_platt,10235,1027,435,0.2602072639083756,0.07392973981070752
+all,competition,7,logistic_full_isotonic,10235,1027,435,0.2649106383456164,0.07420084645694985
+all,competition,7,boosting_event_raw,10235,1027,435,0.27354800896161485,0.077842473143066
+all,competition,7,boosting_event_platt,10235,1027,435,0.2733329310588921,0.07772792483185542
+all,competition,7,boosting_event_isotonic,10235,1027,435,0.2738616106093599,0.07778443518774993
+all,competition,7,boosting_full_raw,10235,1027,435,0.2582043718501457,0.07365808475561686
+all,competition,7,boosting_full_platt,10235,1027,435,0.25844368704952103,0.07369737010123831
+all,competition,7,boosting_full_isotonic,10235,1027,435,0.26102865171234346,0.07378013961078832
+all,competition,37,logistic_geometry_raw,11710,1299,457,0.31799630829318115,0.09121988765463881
+all,competition,37,logistic_geometry_platt,11710,1299,457,0.31818345066122194,0.0913244844264958
+all,competition,37,logistic_geometry_isotonic,11710,1299,457,0.3236331385175172,0.09187103328364511
+all,competition,37,logistic_event_raw,11710,1299,457,0.3066873562114239,0.08840981621404467
+all,competition,37,logistic_event_platt,11710,1299,457,0.30724948791500895,0.08861475836849762
+all,competition,37,logistic_event_isotonic,11710,1299,457,0.31432138071698396,0.0885359618708735
+all,competition,37,logistic_full_raw,11710,1299,457,0.29780957931638213,0.08513705994530457
+all,competition,37,logistic_full_platt,11710,1299,457,0.2975255599182232,0.08513385619633639
+all,competition,37,logistic_full_isotonic,11710,1299,457,0.30236401573725324,0.08545064379556047
+all,competition,37,boosting_event_raw,11710,1299,457,0.30369715260079766,0.08797011130890646
+all,competition,37,boosting_event_platt,11710,1299,457,0.3048258391082242,0.08837260092977828
+all,competition,37,boosting_event_isotonic,11710,1299,457,0.3061949549740622,0.08883501062162213
+all,competition,37,boosting_full_raw,11710,1299,457,0.2915068588507689,0.08419466112728376
+all,competition,37,boosting_full_platt,11710,1299,457,0.2914380126344465,0.08424968740491566
+all,competition,37,boosting_full_isotonic,11710,1299,457,0.295563769475462,0.08475476506347251
+all,shot_type,Corner,logistic_geometry_raw,6,4,6,2.9065873181488158,0.6496814734230285
+all,shot_type,Corner,logistic_geometry_platt,6,4,6,2.8766774425431456,0.6489047320852384
+all,shot_type,Corner,logistic_geometry_isotonic,6,4,6,2.5527561934402083,0.6378545653870964
+all,shot_type,Corner,logistic_event_raw,6,4,6,2.338417792704734,0.6270063885947302
+all,shot_type,Corner,logistic_event_platt,6,4,6,2.3323082759780203,0.6266439494698567
+all,shot_type,Corner,logistic_event_isotonic,6,4,6,2.3329243917658897,0.6266878596206636
+all,shot_type,Corner,logistic_full_raw,6,4,6,1.1483196401049407,0.41583707253518115
+all,shot_type,Corner,logistic_full_platt,6,4,6,1.1324197776390434,0.4118979483395191
+all,shot_type,Corner,logistic_full_isotonic,6,4,6,1.1212932512052494,0.4030613690716027
+all,shot_type,Corner,boosting_event_raw,6,4,6,1.09828624563648,0.42180760613618307
+all,shot_type,Corner,boosting_event_platt,6,4,6,1.0711686307520116,0.41229283623821233
+all,shot_type,Corner,boosting_event_isotonic,6,4,6,1.0761830434257473,0.415560482355868
+all,shot_type,Corner,boosting_full_raw,6,4,6,0.97435937339521,0.37482046342158265
+all,shot_type,Corner,boosting_full_platt,6,4,6,0.9568406977547758,0.3679795692626407
+all,shot_type,Corner,boosting_full_isotonic,6,4,6,0.9359717658035649,0.3580113480373763
+all,shot_type,Free Kick,logistic_geometry_raw,853,57,530,0.26218439472842764,0.06310439257691591
+all,shot_type,Free Kick,logistic_geometry_platt,853,57,530,0.2608160252864001,0.06301122608494242
+all,shot_type,Free Kick,logistic_geometry_isotonic,853,57,530,0.28498577044346013,0.06306784512227005
+all,shot_type,Free Kick,logistic_event_raw,853,57,530,0.2567242042296505,0.06201746387436147
+all,shot_type,Free Kick,logistic_event_platt,853,57,530,0.2569524860029594,0.06202912131923196
+all,shot_type,Free Kick,logistic_event_isotonic,853,57,530,0.27800753283468604,0.06181260907303612
+all,shot_type,Free Kick,logistic_full_raw,853,57,530,0.2527011783659603,0.06289537884869055
+all,shot_type,Free Kick,logistic_full_platt,853,57,530,0.2525152297828742,0.06297282606344523
+all,shot_type,Free Kick,logistic_full_isotonic,853,57,530,0.2775172179206615,0.06302969040097921
+all,shot_type,Free Kick,boosting_event_raw,853,57,530,0.2361390048943858,0.06081446837174495
+all,shot_type,Free Kick,boosting_event_platt,853,57,530,0.236125711249507,0.060771297193682294
+all,shot_type,Free Kick,boosting_event_isotonic,853,57,530,0.23865680928290386,0.06105041238234424
+all,shot_type,Free Kick,boosting_full_raw,853,57,530,0.237196793969625,0.06088316356891128
+all,shot_type,Free Kick,boosting_full_platt,853,57,530,0.2368015616827071,0.060834075357920146
+all,shot_type,Free Kick,boosting_full_isotonic,853,57,530,0.23870372277597846,0.06115784031118556
+all,shot_type,Open Play,logistic_geometry_raw,21086,2265,892,0.305774741127475,0.08779421512283372
+all,shot_type,Open Play,logistic_geometry_platt,21086,2265,892,0.30594161325584357,0.08785781063743808
+all,shot_type,Open Play,logistic_geometry_isotonic,21086,2265,892,0.3070833026503217,0.08797319024024237
+all,shot_type,Open Play,logistic_event_raw,21086,2265,892,0.2920788421179749,0.08412000897101873
+all,shot_type,Open Play,logistic_event_platt,21086,2265,892,0.29227593995849466,0.08419774949060822
+all,shot_type,Open Play,logistic_event_isotonic,21086,2265,892,0.29560059341681266,0.08422655964536375
+all,shot_type,Open Play,logistic_full_raw,21086,2265,892,0.28103832660614353,0.08050087617495863
+all,shot_type,Open Play,logistic_full_platt,21086,2265,892,0.2809947663413636,0.08049896304180665
+all,shot_type,Open Play,logistic_full_isotonic,21086,2265,892,0.28495651433923286,0.0808066967754164
+all,shot_type,Open Play,boosting_event_raw,21086,2265,892,0.2915698207354993,0.08405776955746275
+all,shot_type,Open Play,boosting_event_platt,21086,2265,892,0.29210048761570356,0.08423014293930113
+all,shot_type,Open Play,boosting_event_isotonic,21086,2265,892,0.29301361807617354,0.0845021485283857
+all,shot_type,Open Play,boosting_full_raw,21086,2265,892,0.27734478049569783,0.07994061073553167
+all,shot_type,Open Play,boosting_full_platt,21086,2265,892,0.27744368247175083,0.07999417048287276
+all,shot_type,Open Play,boosting_full_isotonic,21086,2265,892,0.28091861352133,0.08030457753656532
+provider_overlap,overall,all,logistic_geometry_raw,21945,2326,892,0.3047914788802087,0.08698815018403826
+provider_overlap,overall,all,logistic_geometry_platt,21945,2326,892,0.3048904530114958,0.08704542261763439
+provider_overlap,overall,all,logistic_geometry_isotonic,21945,2326,892,0.3068383649593801,0.08715546542207198
+provider_overlap,overall,all,logistic_event_raw,21945,2326,892,0.29126410197601904,0.08340931620776029
+provider_overlap,overall,all,logistic_event_platt,21945,2326,892,0.29146068763641875,0.08348436773484116
+provider_overlap,overall,all,logistic_event_isotonic,21945,2326,892,0.295473779204625,0.08350364636040847
+provider_overlap,overall,all,logistic_full_raw,21945,2326,892,0.2801739885078121,0.07990823675636008
+provider_overlap,overall,all,logistic_full_platt,21945,2326,892,0.2801205583387842,0.0799083318761308
+provider_overlap,overall,all,logistic_full_isotonic,21945,2326,892,0.28489601311235446,0.08020381418696262
+provider_overlap,overall,all,boosting_event_raw,21945,2326,892,0.28963579533731915,0.08324664917049786
+provider_overlap,overall,all,boosting_event_platt,21945,2326,892,0.2901377591863781,0.08340799578681904
+provider_overlap,overall,all,boosting_event_isotonic,21945,2326,892,0.2911149012227417,0.08368109676581525
+provider_overlap,overall,all,boosting_full_raw,21945,2326,892,0.2759748035100818,0.07928047296761137
+provider_overlap,overall,all,boosting_full_platt,21945,2326,892,0.2760496816997592,0.07932815778071253
+provider_overlap,overall,all,boosting_full_isotonic,21945,2326,892,0.2794568234601729,0.07963627376667495
+provider_overlap,overall,all,statsbomb_xg,21945,2326,892,0.27814408188265266,0.07870528941322473
+provider_overlap,competition,7,logistic_geometry_raw,10235,1027,435,0.2896836574414293,0.08214656290697597
+provider_overlap,competition,7,logistic_geometry_platt,10235,1027,435,0.2896817571171828,0.08214969093402252
+provider_overlap,competition,7,logistic_geometry_isotonic,10235,1027,435,0.2876232405465041,0.08176032134205037
+provider_overlap,competition,7,logistic_event_raw,10235,1027,435,0.2736181511116722,0.07768817746095133
+provider_overlap,competition,7,logistic_event_platt,10235,1027,435,0.27339651066892584,0.0776146193889577
+provider_overlap,competition,7,logistic_event_isotonic,10235,1027,435,0.27390998695159874,0.07774610707095607
+provider_overlap,competition,7,logistic_full_raw,10235,1027,435,0.2599968738650808,0.07392587041121693
+provider_overlap,competition,7,logistic_full_platt,10235,1027,435,0.2602072639083756,0.07392973981070752
+provider_overlap,competition,7,logistic_full_isotonic,10235,1027,435,0.2649106383456164,0.07420084645694985
+provider_overlap,competition,7,boosting_event_raw,10235,1027,435,0.27354800896161485,0.077842473143066
+provider_overlap,competition,7,boosting_event_platt,10235,1027,435,0.2733329310588921,0.07772792483185542
+provider_overlap,competition,7,boosting_event_isotonic,10235,1027,435,0.2738616106093599,0.07778443518774993
+provider_overlap,competition,7,boosting_full_raw,10235,1027,435,0.2582043718501457,0.07365808475561686
+provider_overlap,competition,7,boosting_full_platt,10235,1027,435,0.25844368704952103,0.07369737010123831
+provider_overlap,competition,7,boosting_full_isotonic,10235,1027,435,0.26102865171234346,0.07378013961078832
+provider_overlap,competition,7,statsbomb_xg,10235,1027,435,0.2595730218597145,0.07321686865738826
+provider_overlap,competition,37,logistic_geometry_raw,11710,1299,457,0.31799630829318115,0.09121988765463881
+provider_overlap,competition,37,logistic_geometry_platt,11710,1299,457,0.31818345066122194,0.0913244844264958
+provider_overlap,competition,37,logistic_geometry_isotonic,11710,1299,457,0.3236331385175172,0.09187103328364511
+provider_overlap,competition,37,logistic_event_raw,11710,1299,457,0.3066873562114239,0.08840981621404467
+provider_overlap,competition,37,logistic_event_platt,11710,1299,457,0.30724948791500895,0.08861475836849762
+provider_overlap,competition,37,logistic_event_isotonic,11710,1299,457,0.31432138071698396,0.0885359618708735
+provider_overlap,competition,37,logistic_full_raw,11710,1299,457,0.29780957931638213,0.08513705994530457
+provider_overlap,competition,37,logistic_full_platt,11710,1299,457,0.2975255599182232,0.08513385619633639
+provider_overlap,competition,37,logistic_full_isotonic,11710,1299,457,0.30236401573725324,0.08545064379556047
+provider_overlap,competition,37,boosting_event_raw,11710,1299,457,0.30369715260079766,0.08797011130890646
+provider_overlap,competition,37,boosting_event_platt,11710,1299,457,0.3048258391082242,0.08837260092977828
+provider_overlap,competition,37,boosting_event_isotonic,11710,1299,457,0.3061949549740622,0.08883501062162213
+provider_overlap,competition,37,boosting_full_raw,11710,1299,457,0.2915068588507689,0.08419466112728376
+provider_overlap,competition,37,boosting_full_platt,11710,1299,457,0.2914380126344465,0.08424968740491566
+provider_overlap,competition,37,boosting_full_isotonic,11710,1299,457,0.295563769475462,0.08475476506347251
+provider_overlap,competition,37,statsbomb_xg,11710,1299,457,0.29437591786341893,0.08350238475361638
+provider_overlap,shot_type,Corner,logistic_geometry_raw,6,4,6,2.9065873181488158,0.6496814734230285
+provider_overlap,shot_type,Corner,logistic_geometry_platt,6,4,6,2.8766774425431456,0.6489047320852384
+provider_overlap,shot_type,Corner,logistic_geometry_isotonic,6,4,6,2.5527561934402083,0.6378545653870964
+provider_overlap,shot_type,Corner,logistic_event_raw,6,4,6,2.338417792704734,0.6270063885947302
+provider_overlap,shot_type,Corner,logistic_event_platt,6,4,6,2.3323082759780203,0.6266439494698567
+provider_overlap,shot_type,Corner,logistic_event_isotonic,6,4,6,2.3329243917658897,0.6266878596206636
+provider_overlap,shot_type,Corner,logistic_full_raw,6,4,6,1.1483196401049407,0.41583707253518115
+provider_overlap,shot_type,Corner,logistic_full_platt,6,4,6,1.1324197776390434,0.4118979483395191
+provider_overlap,shot_type,Corner,logistic_full_isotonic,6,4,6,1.1212932512052494,0.4030613690716027
+provider_overlap,shot_type,Corner,boosting_event_raw,6,4,6,1.09828624563648,0.42180760613618307
+provider_overlap,shot_type,Corner,boosting_event_platt,6,4,6,1.0711686307520116,0.41229283623821233
+provider_overlap,shot_type,Corner,boosting_event_isotonic,6,4,6,1.0761830434257473,0.415560482355868
+provider_overlap,shot_type,Corner,boosting_full_raw,6,4,6,0.97435937339521,0.37482046342158265
+provider_overlap,shot_type,Corner,boosting_full_platt,6,4,6,0.9568406977547758,0.3679795692626407
+provider_overlap,shot_type,Corner,boosting_full_isotonic,6,4,6,0.9359717658035649,0.3580113480373763
+provider_overlap,shot_type,Corner,statsbomb_xg,6,4,6,5.748429143450022,0.6664266990666667
+provider_overlap,shot_type,Free Kick,logistic_geometry_raw,853,57,530,0.26218439472842764,0.06310439257691591
+provider_overlap,shot_type,Free Kick,logistic_geometry_platt,853,57,530,0.2608160252864001,0.06301122608494242
+provider_overlap,shot_type,Free Kick,logistic_geometry_isotonic,853,57,530,0.28498577044346013,0.06306784512227005
+provider_overlap,shot_type,Free Kick,logistic_event_raw,853,57,530,0.2567242042296505,0.06201746387436147
+provider_overlap,shot_type,Free Kick,logistic_event_platt,853,57,530,0.2569524860029594,0.06202912131923196
+provider_overlap,shot_type,Free Kick,logistic_event_isotonic,853,57,530,0.27800753283468604,0.06181260907303612
+provider_overlap,shot_type,Free Kick,logistic_full_raw,853,57,530,0.2527011783659603,0.06289537884869055
+provider_overlap,shot_type,Free Kick,logistic_full_platt,853,57,530,0.2525152297828742,0.06297282606344523
+provider_overlap,shot_type,Free Kick,logistic_full_isotonic,853,57,530,0.2775172179206615,0.06302969040097921
+provider_overlap,shot_type,Free Kick,boosting_event_raw,853,57,530,0.2361390048943858,0.06081446837174495
+provider_overlap,shot_type,Free Kick,boosting_event_platt,853,57,530,0.236125711249507,0.060771297193682294
+provider_overlap,shot_type,Free Kick,boosting_event_isotonic,853,57,530,0.23865680928290386,0.06105041238234424
+provider_overlap,shot_type,Free Kick,boosting_full_raw,853,57,530,0.237196793969625,0.06088316356891128
+provider_overlap,shot_type,Free Kick,boosting_full_platt,853,57,530,0.2368015616827071,0.060834075357920146
+provider_overlap,shot_type,Free Kick,boosting_full_isotonic,853,57,530,0.23870372277597846,0.06115784031118556
+provider_overlap,shot_type,Free Kick,statsbomb_xg,853,57,530,0.27464026000921415,0.06292528348905847
+provider_overlap,shot_type,Open Play,logistic_geometry_raw,21086,2265,892,0.305774741127475,0.08779421512283372
+provider_overlap,shot_type,Open Play,logistic_geometry_platt,21086,2265,892,0.30594161325584357,0.08785781063743808
+provider_overlap,shot_type,Open Play,logistic_geometry_isotonic,21086,2265,892,0.3070833026503217,0.08797319024024237
+provider_overlap,shot_type,Open Play,logistic_event_raw,21086,2265,892,0.2920788421179749,0.08412000897101873
+provider_overlap,shot_type,Open Play,logistic_event_platt,21086,2265,892,0.29227593995849466,0.08419774949060822
+provider_overlap,shot_type,Open Play,logistic_event_isotonic,21086,2265,892,0.29560059341681266,0.08422655964536375
+provider_overlap,shot_type,Open Play,logistic_full_raw,21086,2265,892,0.28103832660614353,0.08050087617495863
+provider_overlap,shot_type,Open Play,logistic_full_platt,21086,2265,892,0.2809947663413636,0.08049896304180665
+provider_overlap,shot_type,Open Play,logistic_full_isotonic,21086,2265,892,0.28495651433923286,0.0808066967754164
+provider_overlap,shot_type,Open Play,boosting_event_raw,21086,2265,892,0.2915698207354993,0.08405776955746275
+provider_overlap,shot_type,Open Play,boosting_event_platt,21086,2265,892,0.29210048761570356,0.08423014293930113
+provider_overlap,shot_type,Open Play,boosting_event_isotonic,21086,2265,892,0.29301361807617354,0.0845021485283857
+provider_overlap,shot_type,Open Play,boosting_full_raw,21086,2265,892,0.27734478049569783,0.07994061073553167
+provider_overlap,shot_type,Open Play,boosting_full_platt,21086,2265,892,0.27744368247175083,0.07999417048287276
+provider_overlap,shot_type,Open Play,boosting_full_isotonic,21086,2265,892,0.28091861352133,0.08030457753656532
+provider_overlap,shot_type,Open Play,statsbomb_xg,21086,2265,892,0.2767292592367568,0.07917640847778858

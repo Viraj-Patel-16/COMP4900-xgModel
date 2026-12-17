@@ -1,0 +1,3 @@
+model,candidates,original_cv_log_loss,best_candidate_cv_log_loss,selected_cv_log_loss,replaced,selected_params
+logistic_full,4,0.265216865542793,0.265216865542793,0.265216865542793,False,"{""model__C"": 10.0}"
+boosting_full,14,0.2619376120245042,0.2617468505479035,0.2617468505479035,True,"{""model__l2_regularization"": 1, ""model__learning_rate"": 0.05, ""model__max_iter"": 200, ""model__max_leaf_nodes"": 15}"

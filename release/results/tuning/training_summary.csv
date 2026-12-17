@@ -1,0 +1,6 @@
+model,feature_set,training_shots,training_matches,cv_log_loss,cv_brier,best_params
+logistic_geometry,geometry,54808,2148,0.2926081982579225,0.0832670252640854,"{""model__C"": 0.1}"
+logistic_event,event,54808,2148,0.2776255717239757,0.07937176084045,"{""model__C"": 1.0}"
+logistic_full,full,54808,2148,0.265216865542793,0.0758942363516753,"{""model__C"": 10.0}"
+boosting_event,event,54808,2148,0.2747780994425641,0.078883426554786,"{""model__learning_rate"": 0.05, ""model__max_iter"": 100, ""model__max_leaf_nodes"": 15}"
+boosting_full,full,54808,2148,0.2617468505479035,0.07494830877207788,"{""model__l2_regularization"": 1, ""model__learning_rate"": 0.05, ""model__max_iter"": 200, ""model__max_leaf_nodes"": 15}"
