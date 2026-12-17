@@ -41,10 +41,32 @@ Output directories will be created by the corresponding scripts.
 
 ## Data and evaluation
 
-The data source is [StatsBomb Open Data](https://github.com/statsbomb/open-data). Use and attribution must follow its published terms. The source revision and competition split will be recorded before model training.
+The data source is [StatsBomb Open Data](https://github.com/hudl/open-data). Use and attribution must follow its published terms. The source is pinned to commit `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. The competition split will be recorded before model training. Published research must credit StatsBomb and include its logo as requested in the upstream terms.
 
 Shot outcomes and provider xG are excluded from model inputs. Model tuning and calibration use development data only; final evaluation uses separate held-out competitions. Provider xG is an external reference, not a training feature.
 
+## Data acquisition and audit
+
+From the repository root, with the environment activated:
+
+```bash
+python -m src.data_loader --download
+python -m pytest -q
+```
+
+The first command fetches the pinned upstream revision into `data/raw/open-data`, extracts the eligible shots, and writes:
+
+- `data/processed/shots.csv`: shot-level records, including labels and provider reference probabilities for evaluation only.
+- `results/data_audit/summary.json`: corpus totals, exclusions, coverage, and source revision.
+- `results/data_audit/competition_seasons.csv` and `competitions.csv`: match, shot, and goal counts by competition.
+- `results/data_audit/shot_types.csv`, `outcomes.csv`, and `missing_values.csv`: distribution and missingness checks.
+
+To repeat extraction without downloading again, run `python -m src.data_loader`. If a download is interrupted, remove the incomplete local checkout or repair it before retrying. Missing event files are explicitly listed in the audit.
+
+Penalty shootouts are excluded; in-match penalties are retained and flagged for separate evaluation. Invalid locations and unknown outcomes are counted as exclusions. StatsBomb's 120-by-80 coordinates and shot-level freeze frames are retained for the next feature-engineering stage. The 360 indicator is match-level metadata, not evidence that a specific shot has a 360 snapshot. Optional true-only event flags default to false when absent.
+
+The shot table contains target and evaluation columns; it is not a model input matrix. Training will use an explicit feature allowlist.
+
 ## Status
 
-Initial repository and environment setup. Data ingestion, model training and evaluation are not yet implemented.
+Data ingestion and audit scripts are implemented. The full-corpus audit must be run and inspected before choosing the competition split. Feature engineering, model training and evaluation are not yet implemented.
