@@ -103,6 +103,30 @@ The primary analysis uses non-penalty shots. In-match penalties remain assigned 
 
 The script writes `splits/manifest.json` (seed, held-out competition IDs, match IDs for every partition, and SHA-256 of the feature CSV) and `results/data_audit/split_summary.csv` (coverage and goal balance). Commit the manifest before training. Existing manifests cannot be silently overwritten, and the training/evaluation loaders must verify the feature file hash. The hash describes the exact CSV, including its formatting.
 
+## Model training
+
+After freezing and committing the actual split manifest, run:
+
+```bash
+python -m src.train
+python -m pytest -q
+```
+
+Five uncalibrated configurations are fitted: logistic regression with geometry, event and full feature sets, and histogram-based gradient boosting with event and full feature sets. Each uses the same non-penalty training shots and five match-grouped cross-validation folds. Hyperparameters are selected by mean fold log-loss; mean fold Brier score is recorded as a secondary metric.
+
+Logistic regression uses L2 regularization (C in 0.01, 0.1, 1, 10) and standardized numeric inputs. Gradient boosting searches learning rates 0.05 and 0.1, maximum leaf counts 15 and 31, and 100 and 200 iterations. Automatic early stopping is disabled so no ungrouped internal validation split is used. Both use median numeric imputation with missing indicators and one-hot categorical encoding with an explicit missing category and unknown-category handling. Preprocessing is fitted within each training fold and then on the entire training partition for the selected model.
+
+The separate penalty reference is the Laplace-smoothed training penalty goal rate, (goals + 1) / (shots + 2), or unavailable if there are no training penalties. The five main models are not fitted to penalties.
+
+Training outputs:
+
+- `models/uncalibrated/*.joblib`: fitted pipelines with feature-set names and input provenance.
+- `models/uncalibrated/training_metadata.json`: seed, fold count, scikit-learn version, input hashes and penalty reference.
+- `results/training/*_cv.csv`: candidate hyperparameters and cross-validation scores.
+- `results/training/training_summary.csv`: selected configurations and their development CV scores.
+
+No calibration, validation-based method selection or final test scoring occurs in this step. Only load trusted joblib files. Use `--jobs` to change grid-search parallelism if needed.
+
 ## Status
 
-Data ingestion, auditing, feature engineering and split generation are implemented. The full-corpus audit and final split manifest are pending. Model training and evaluation are not yet implemented.
+Data ingestion, auditing, feature engineering, split generation and uncalibrated model training code are implemented. The full-corpus audit, frozen manifest and actual model training are pending. Probability calibration and final evaluation are not yet implemented.
