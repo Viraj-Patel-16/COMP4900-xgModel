@@ -88,6 +88,21 @@ The shooting cone is the triangle joining the shot location to the goalposts. On
 
 The explicit feature allowlists in `src/features.py` exclude shot outcome, provider xG, match and competition identifiers, and other metadata from model input. Penalties remain identifiable for separate assessment.
 
+## Data splitting
+
+Inspect the complete competition audit before selecting at least two held-out competition IDs. Choose them using coverage and class support, not model performance. Replace ID1 and ID2 in the following command with the selected integer IDs:
+
+```bash
+python -m src.split --test-competitions ID1 ID2
+python -m pytest -q
+```
+
+All seasons of the selected competitions are reserved for final testing. Remaining matches are randomly assigned to development training (70%), validation (15%) and calibration (15%), approximately by match count, using seed 42. Every shot from a match belongs to exactly one partition. Model fitting and preprocessing use training matches, hyperparameter tuning uses grouped folds within training, calibration is fitted on the calibration partition, and method selection uses validation. Test data is reserved for final evaluation after all choices are fixed.
+
+The primary analysis uses non-penalty shots. In-match penalties remain assigned to their match's partition for a separate assessment. No stratification or repeated seed searching is performed; each partition must contain both outcomes among non-penalty shots.
+
+The script writes `splits/manifest.json` (seed, held-out competition IDs, match IDs for every partition, and SHA-256 of the feature CSV) and `results/data_audit/split_summary.csv` (coverage and goal balance). Commit the manifest before training. Existing manifests cannot be silently overwritten, and the training/evaluation loaders must verify the feature file hash. The hash describes the exact CSV, including its formatting.
+
 ## Status
 
-Data ingestion, auditing and feature engineering are implemented. The full-corpus audit must be run and inspected before choosing the competition split. Model training and evaluation are not yet implemented.
+Data ingestion, auditing, feature engineering and split generation are implemented. The full-corpus audit and final split manifest are pending. Model training and evaluation are not yet implemented.
