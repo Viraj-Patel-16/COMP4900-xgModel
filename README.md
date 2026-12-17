@@ -41,7 +41,7 @@ Output directories will be created by the corresponding scripts.
 
 ## Data and evaluation
 
-The data source is [StatsBomb Open Data](https://github.com/hudl/open-data). Use and attribution must follow its published terms. The source is pinned to commit `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. The competition split will be recorded before model training. Published research must credit StatsBomb and include its logo as requested in the upstream terms.
+The data source is [StatsBomb Open Data](https://github.com/hudl/open-data). Use and attribution must follow its published terms. The source is pinned to commit `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. The competition split is recorded in `splits/manifest.json` (commit `9819ad2`) before model training. Published research must credit StatsBomb and include its logo as requested in the upstream terms.
 
 Shot outcomes and provider xG are excluded from model inputs. Model tuning and calibration use development data only; final evaluation uses separate held-out competitions. Provider xG is an external reference, not a training feature.
 
@@ -90,10 +90,10 @@ The explicit feature allowlists in `src/features.py` exclude shot outcome, provi
 
 ## Data splitting
 
-Inspect the complete competition audit before selecting at least two held-out competition IDs. Choose them using coverage and class support, not model performance. Replace ID1 and ID2 in the following command with the selected integer IDs:
+Inspect the complete competition audit before selecting at least two held-out competition IDs. Choose them using coverage and class support, not model performance. For the reported experiment, Ligue 1 (7) and FA Women's Super League (37) were chosen using sample coverage and class support before model training:
 
 ```bash
-python -m src.split --test-competitions ID1 ID2
+python -m src.split --test-competitions 7 37
 python -m pytest -q
 ```
 
@@ -191,6 +191,64 @@ Outputs in `results/analysis/`:
 - `high_confidence_error_counts.csv`: counts by competition and error category.
 - `analysis_summary.json`: analysis settings, selected variant and input provenance.
 
+## Experimental results
+
+The full-corpus run used Python 3.10.8 and the pinned dependencies in `requirements.txt`. All 3,961 listed matches were loaded. Of 101,227 raw shots, 363 penalty-shootout shots and six invalid-location shots were excluded, leaving 100,858 eligible shots from 24 competitions and 80 competition-season entries. There were 11,082 goals, 1,118 in-match penalties, and 99,864 shots with freeze frames. Provider xG was available for every eligible shot.
+
+| Partition | Matches | Non-penalty shots |
+| --- | ---: | ---: |
+| Training | 2,148 | 54,808 |
+| Validation | 460 | 11,613 |
+| Calibration | 461 | 11,374 |
+| Held-out test | 892 | 21,945 |
+| Total | 3,961 | 99,740 |
+
+The initial 140 grouped CV fits and 90 follow-up fits selected full gradient boosting with learning rate 0.05, 200 iterations, 15 maximum leaf nodes and L2 regularization of 1. Its mean CV log-loss was 0.261747 (initially 0.261938). Raw probabilities were selected on the independent validation partition (log-loss 0.257237, Brier 0.073586), before test evaluation.
+
+### Held-out scores
+
+All scores below use the same 21,945 non-penalty shots (2,326 goals). Lower scores are better.
+
+| Model | Raw log-loss | Raw Brier |
+| --- | ---: | ---: |
+| Logistic, geometry | 0.304791 | 0.086988 |
+| Logistic, event | 0.291264 | 0.083409 |
+| Logistic, full | 0.280174 | 0.079908 |
+| Boosting, event | 0.289636 | 0.083247 |
+| Boosting, full (validation-selected) | 0.275975 | 0.079280 |
+| StatsBomb xG | 0.278144 | 0.078705 |
+
+The selected model reduces log-loss by approximately 9.45% and Brier score by 8.86% relative to the geometry baseline. Its paired differences against StatsBomb are -0.002169 in log-loss (95% interval [-0.004702, 0.000272]) and +0.000575 in Brier score ([-0.000057, 0.001226]). Neither interval excludes zero; superiority or equivalence is not established.
+
+Event metadata and freeze-frame additions improve both metrics in the paired analysis. No post-hoc calibration variant shows a supported improvement over its corresponding raw model across the 20 calibration-related metric comparisons; 11 marginal intervals indicate deterioration and nine include zero. These are score comparisons, not direct tests of perfect calibration. The selected model has good descriptive agreement in the heavily populated low-probability bins, but high-probability bins have limited support. The intervals are unadjusted for multiplicity, conditional on the selected competitions and fixed models; the extra tuning budget for full models also limits strict ablation interpretation. The provider's training data are unknown.
+
+In-match penalties are scored separately using the training-derived constant probability. The 216 test penalties yield log-loss 0.599707 and Brier 0.203843 versus 0.601257 and 0.204372 for StatsBomb; this comparison is descriptive.
+
+## Reproducing the reported experiment
+
+Run from the repository root in a fresh environment, with no existing generated model directories:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m src.data_loader --download
+python -m src.features
+python -m src.split --test-competitions 7 37
+python -m src.train
+python -m src.tune
+python -m src.calibration --models models/tuned
+python -m src.evaluate --training models/tuned
+python -m src.analysis
+```
+
+The frozen manifest verifies the exact feature CSV bytes. Reproduce the original environment and formatting if the SHA-256 check fails; do not silently replace the committed split. The published model snapshots and aggregate results are intended for `release/models/` and `release/results/`, separately from the ignored working directories, so a fresh clone can rerun the experiment without overwriting the release. Load only trusted joblib artifacts using the pinned dependencies. Raw data, processed shot tables and individual test predictions are not part of the release; obtain the data from the original source.
+
+## Data attribution
+
+Data source: [StatsBomb Open Data](https://github.com/hudl/open-data), pinned revision `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. The data remain subject to the upstream [license](https://github.com/hudl/open-data/blob/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/LICENSE.pdf).
+
+![StatsBomb logo](https://raw.githubusercontent.com/hudl/open-data/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/img/SB%20-%20Icon%20Lockup%20-%20Colour%20positive.png)
+
 ## Status
 
-Data ingestion, feature engineering, splitting, training, calibration, held-out evaluation and uncertainty analysis code are implemented. Full-corpus execution, the final split manifest, actual trained artifacts, empirical results and release remain pending.
+Full-corpus training, calibration, held-out evaluation and statistical analysis have been executed. The final model snapshots and aggregate outputs are prepared locally; publishing them and final automated testing remain pending. The optional StatsBomb 360 extension was not implemented.
