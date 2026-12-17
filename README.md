@@ -14,7 +14,7 @@ Additional StatsBomb 360 context is an optional extension.
 
 ## Environment
 
-Use Python 3.11 and Git. From the repository root:
+Use Python 3.10 or 3.11 and Git. The initial corpus run uses Python 3.10.8. From the repository root:
 
 ```bash
 python -m venv .venv
@@ -126,6 +126,20 @@ Training outputs:
 - `results/training/training_summary.csv`: selected configurations and their development CV scores.
 
 No calibration, validation-based method selection or final test scoring occurs in this step. Only load trusted joblib files. Use `--jobs` to change grid-search parallelism if needed.
+
+## Targeted follow-up tuning
+
+Before calibration or held-out scoring, optionally run a single targeted follow-up search:
+
+```bash
+python -m src.tune
+```
+
+This uses the identical frozen training rows and grouped folds. Only the full-feature logistic and boosting models receive additional candidates, motivated by initial winners at search boundaries. Each grid includes the initial winner; the logistic search adds C values 30, 50 and 100, and boosting examines selected combinations of smaller learning rates and trees, more iterations (up to 500), and L2 regularization. The initial winner's CV score must reproduce before a candidate can replace it. Selection is still by mean grouped CV log-loss, with exact or near ties retaining the original model.
+
+The initial artifacts and results are left unchanged. The complete follow-up model set is saved in `models/tuned/` and its results in `results/tuning/`, including `tuning_comparison.csv` and the two targeted CV tables. Other model configurations are copied unchanged. Use fresh output paths for any deliberate repeat. The extra search budget for full models should be acknowledged as a limitation when interpreting feature ablations. This is adaptive development tuning, not independent evidence of generalization.
+
+If this follow-up run is used, calibrate with `python -m src.calibration --models models/tuned` and evaluate with `python -m src.evaluate --training models/tuned`. Do not perform further tuning based on held-out results.
 
 ## Probability calibration
 
