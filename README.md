@@ -67,6 +67,27 @@ Penalty shootouts are excluded; in-match penalties are retained and flagged for 
 
 The shot table contains target and evaluation columns; it is not a model input matrix. Training will use an explicit feature allowlist.
 
+## Feature engineering
+
+After extracting shots, run:
+
+```bash
+python -m src.features
+python -m pytest -q
+```
+
+This produces `data/processed/features.csv` and `results/data_audit/feature_missingness.csv`. All feature calculations are deterministic and use only shot-time information. Coordinates are scaled from StatsBomb's normalized 120 x 80 pitch to an assumed 105 x 68 m pitch, with a centered 7.32 m goal. Distances are therefore standardized estimates, not measurements of each stadium.
+
+| Feature set | Model inputs |
+| --- | --- |
+| Geometry | Distance to goal center (m), angle between goalposts (radians) |
+| Event | Geometry, body part, technique, shot type, first-time shot, recorded pressure |
+| Full | Event features, goalkeeper distance to shooter, goalkeeper depth from goal line, goalkeeper lateral offset from goal center, observed outfield opponents in the shooting cone, distance to nearest observed outfield opponent |
+
+The shooting cone is the triangle joining the shot location to the goalposts. Only recorded opponents with known positions are counted; the goalkeeper is excluded from outfield defender features. Missing or invalid freeze-frame data and unobserved keeper locations remain missing rather than being treated as zeros. The count is not a claim about unseen defenders. Categorical encoding, scaling and imputation will be fitted exclusively on development training partitions.
+
+The explicit feature allowlists in `src/features.py` exclude shot outcome, provider xG, match and competition identifiers, and other metadata from model input. Penalties remain identifiable for separate assessment.
+
 ## Status
 
-Data ingestion and audit scripts are implemented. The full-corpus audit must be run and inspected before choosing the competition split. Feature engineering, model training and evaluation are not yet implemented.
+Data ingestion, auditing and feature engineering are implemented. The full-corpus audit must be run and inspected before choosing the competition split. Model training and evaluation are not yet implemented.
