@@ -1,0 +1,20 @@
+{
+  "dataset_revision": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+  "competition_seasons": 80,
+  "competitions": 24,
+  "listed_matches": 3961,
+  "loaded_matches": 3961,
+  "missing_event_match_ids": [],
+  "raw_shots": 101227,
+  "excluded_shots": {
+    "invalid_location": 6,
+    "penalty_shootout": 363
+  },
+  "eligible_shots": 100858,
+  "goals": 11082,
+  "goal_rate": 0.1098772531678201,
+  "penalties": 1118,
+  "shots_with_freeze_frame": 99864,
+  "shots_with_provider_xg": 100858,
+  "shots_in_360_available_matches": 10862
+}
