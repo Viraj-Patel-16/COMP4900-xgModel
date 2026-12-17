@@ -127,6 +127,18 @@ Training outputs:
 
 No calibration, validation-based method selection or final test scoring occurs in this step. Only load trusted joblib files. Use `--jobs` to change grid-search parallelism if needed.
 
+## Probability calibration
+
+After training, run:
+
+```bash
+python -m src.calibration
+```
+
+Each base model is fixed. Fit Platt scaling (a sigmoid on clipped raw log-odds with negligible regularization) and isotonic regression (monotone mapping with clipped extrapolation) on non-penalty calibration shots only. Compare the raw, Platt and isotonic variants on the independent validation partition using log-loss and Brier score. Select the method per model and the overall configuration by validation log-loss, breaking exact ties by model and method name. No test predictions or test scores are used for selection.
+
+The script writes five self-contained model/calibrator bundles under `models/calibrated/`, a `selection.json` with the fixed selections and artifact hashes, and `results/calibration/validation_scores.csv` containing all 15 variants. Log-loss probabilities are clipped to [1e-12, 1-1e-12]; Brier scores use the original probabilities.
+
 ## Status
 
-Data ingestion, auditing, feature engineering, split generation and uncalibrated model training code are implemented. The full-corpus audit, frozen manifest and actual model training are pending. Probability calibration and final evaluation are not yet implemented.
+Data ingestion, feature engineering, splitting, training and calibration code are implemented. Full-corpus execution, final split selection, trained artifacts and held-out evaluation remain pending.
