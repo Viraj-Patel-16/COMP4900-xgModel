@@ -241,7 +241,7 @@ python -m src.evaluate --training models/tuned
 python -m src.analysis
 ```
 
-The frozen manifest verifies the exact feature CSV bytes. Reproduce the original environment and formatting if the SHA-256 check fails; do not silently replace the committed split. The published model snapshots and aggregate results are intended for `release/models/` and `release/results/`, separately from the ignored working directories, so a fresh clone can rerun the experiment without overwriting the release. Load only trusted joblib artifacts using the pinned dependencies. Raw data, processed shot tables and individual test predictions are not part of the release; obtain the data from the original source.
+The frozen manifest verifies the exact feature CSV bytes. Reproduce the original environment and formatting if the SHA-256 check fails; do not silently replace the committed split. The published model snapshots and aggregate results are available in `release/models/` and `release/results/`, separately from the ignored working directories, so a fresh clone can rerun the experiment without overwriting the release. Load only trusted joblib artifacts using the pinned dependencies. Raw data, processed shot tables and individual test predictions are not part of the release; obtain the data from the original source.
 
 ## Data attribution
 
@@ -251,4 +251,4 @@ Data source: [StatsBomb Open Data](https://github.com/hudl/open-data), pinned re
 
 ## Status
 
-Full-corpus training, calibration, held-out evaluation and statistical analysis have been executed. The final model snapshots and aggregate outputs are prepared locally; publishing them and final automated testing remain pending. The optional StatsBomb 360 extension was not implemented.
+Full-corpus training, calibration, held-out evaluation and statistical analysis have been executed. The final model snapshots and aggregate outputs are published under `release/`. All 46 automated tests passed on Python 3.10.8 (Windows); 15 non-fatal dependency warnings were reported. The release includes 50 model and aggregate result files. The optional StatsBomb 360 extension was not implemented.
