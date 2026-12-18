@@ -42,7 +42,7 @@ def download(source):
 
 
 def read_json(path):
-    with path.open(encoding="utf-8") as handle:
+    with path.open(encoding="utf-8", newline="\n") as handle:
         return json.load(handle)
 
 
@@ -169,7 +169,7 @@ def write_audit(shots, matches, metadata, output):
         "shots_with_provider_xg": int(shots["statsbomb_xg"].notna().sum()),
         "shots_in_360_available_matches": int(shots["has_360_match"].sum()),
     }
-    (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     groups = ["competition_id", "season_id"]
     per_season = shots.groupby(groups).agg(
         competition_name=("competition_name", "first"),
@@ -181,7 +181,7 @@ def write_audit(shots, matches, metadata, output):
         freeze_frames=("has_freeze_frame", "sum"),
         provider_xg=("statsbomb_xg", "count"),
     ).join(matches.groupby(groups).size().rename("loaded_matches"), how="outer")
-    per_season.to_csv(output / "competition_seasons.csv")
+    per_season.to_csv(output / "competition_seasons.csv", lineterminator="\n")
     shots.groupby("competition_id").agg(
         competition_name=("competition_name", "first"),
         matches_with_shots=("match_id", "nunique"),
@@ -189,15 +189,15 @@ def write_audit(shots, matches, metadata, output):
         goals=("goal", "sum"),
         goal_rate=("goal", "mean"),
         freeze_frames=("has_freeze_frame", "sum"),
-    ).to_csv(output / "competitions.csv")
+    ).to_csv(output / "competitions.csv", lineterminator="\n")
     shots.groupby("shot_type", dropna=False).agg(
         shots=("shot_id", "size"), goals=("goal", "sum"),
         goal_rate=("goal", "mean"),
-    ).to_csv(output / "shot_types.csv")
-    shots["outcome"].value_counts().rename("shots").to_csv(output / "outcomes.csv")
+    ).to_csv(output / "shot_types.csv", lineterminator="\n")
+    shots["outcome"].value_counts().rename("shots").to_csv(output / "outcomes.csv", lineterminator="\n")
     missing = shots.isna().sum().rename("missing_count").to_frame()
     missing["missing_fraction"] = missing["missing_count"] / len(shots)
-    missing.to_csv(output / "missing_values.csv", index_label="field")
+    missing.to_csv(output / "missing_values.csv", index_label="field", lineterminator="\n")
     return summary
 
 
@@ -214,7 +214,7 @@ def main():
         verify_source(args.source)
     shots, matches, metadata = load_shots(args.source)
     args.shots.parent.mkdir(parents=True, exist_ok=True)
-    shots.to_csv(args.shots, index=False)
+    shots.to_csv(args.shots, index=False, lineterminator="\n")
     summary = write_audit(shots, matches, metadata, args.audit)
     print(json.dumps(summary, indent=2))
 

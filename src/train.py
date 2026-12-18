@@ -92,21 +92,21 @@ def fit_models(assigned, model_dir, result_dir, n_splits=5, n_jobs=1, provenance
         results = pd.DataFrame(search.cv_results_)
         results["mean_cv_log_loss"] = -results["mean_test_log_loss"]
         results["mean_cv_brier"] = -results["mean_test_brier"]
-        results.to_csv(result_dir / f"{name}_cv.csv", index=False)
+        results.to_csv(result_dir / f"{name}_cv.csv", index=False, lineterminator="\n")
         summary.append({"model": name, "feature_set": feature_set,
                         "training_shots": len(train), "training_matches": train["match_id"].nunique(),
                         "cv_log_loss": -search.best_score_,
                         "cv_brier": -results.loc[search.best_index_, "mean_test_brier"],
                         "best_params": json.dumps(search.best_params_, sort_keys=True)})
     summary = pd.DataFrame(summary)
-    summary.to_csv(result_dir / "training_summary.csv", index=False)
+    summary.to_csv(result_dir / "training_summary.csv", index=False, lineterminator="\n")
     penalties = assigned.loc[assigned["partition"].eq("train") & assigned["is_penalty"].eq(1)]
     # Separate constant penalty model with Laplace smoothing.
     penalty = {"training_shots": len(penalties), "training_goals": int(penalties["goal"].sum()),
                "probability": float((penalties["goal"].sum() + 1) / (len(penalties) + 2)) if len(penalties) else None}
     metadata = {"seed": SEED, "cv_folds": n_splits, "sklearn_version": sklearn.__version__,
                 "provenance": provenance, "penalty_baseline": penalty}
-    (model_dir / "training_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    (model_dir / "training_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 

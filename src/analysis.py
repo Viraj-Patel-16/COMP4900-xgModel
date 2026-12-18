@@ -114,16 +114,16 @@ def analyze(evaluation, output, n_bootstrap=N_BOOTSTRAP):
     bins = flag_sparse_bins(pd.read_csv(evaluation / "reliability_bins.csv"))
     errors = high_confidence_errors(predictions, selected)
     output.mkdir(parents=True, exist_ok=True)
-    contrasts.to_csv(output / "paired_comparisons.csv", index=False)
-    bins.to_csv(output / "calibration_bin_audit.csv", index=False)
-    errors.to_csv(output / "high_confidence_errors.csv", index=False)
+    contrasts.to_csv(output / "paired_comparisons.csv", index=False, lineterminator="\n")
+    bins.to_csv(output / "calibration_bin_audit.csv", index=False, lineterminator="\n")
+    errors.to_csv(output / "high_confidence_errors.csv", index=False, lineterminator="\n")
     error_counts = errors.groupby(["competition_id", "error_type"]).size().rename("errors")
-    error_counts.to_csv(output / "high_confidence_error_counts.csv")
+    error_counts.to_csv(output / "high_confidence_error_counts.csv", lineterminator="\n")
     metadata = {"selected_variant": selected, "bootstrap_replicates": n_bootstrap,
                 "seed": SEED, "confidence_level": .95, "difference_direction": "candidate_minus_reference",
                 "high_confidence_errors": len(errors), "test_shots": len(predictions),
                 "provenance": summary["provenance"]}
-    (output / "analysis_summary.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    (output / "analysis_summary.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8", newline="\n")
     return contrasts
 
 

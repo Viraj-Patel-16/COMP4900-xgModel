@@ -96,9 +96,9 @@ def evaluate(assigned, model_dir, training_dir, output, provenance):
     if preferred not in variants:
         raise ValueError("Invalid selected variant.")
     output.mkdir(parents=True, exist_ok=True)
-    predictions.to_csv(output / "test_predictions.csv", index=False)
+    predictions.to_csv(output / "test_predictions.csv", index=False, lineterminator="\n")
     scores = score_predictions(predictions, variants)
-    scores.to_csv(output / "test_scores.csv", index=False)
+    scores.to_csv(output / "test_scores.csv", index=False, lineterminator="\n")
     reliability = []
     for scope, subset in [("all", predictions), ("provider_overlap", predictions.dropna(subset=["statsbomb_xg"]))]:
         if subset.empty:
@@ -106,7 +106,7 @@ def evaluate(assigned, model_dir, training_dir, output, provenance):
         for name in variants + (["statsbomb_xg"] if scope == "provider_overlap" else []):
             reliability.append(reliability_bins(subset.goal, subset[name]).assign(scope=scope, variant=name))
     bins = pd.concat(reliability, ignore_index=True)
-    bins.to_csv(output / "reliability_bins.csv", index=False)
+    bins.to_csv(output / "reliability_bins.csv", index=False, lineterminator="\n")
     for name in CONFIGURATIONS:
         plot_reliability(bins.loc[bins.scope.eq("all")], [f"{name}_{m}" for m in METHODS],
                          output / f"reliability_{name}.png", name)
@@ -125,12 +125,12 @@ def evaluate(assigned, model_dir, training_dir, output, provenance):
             if scope == "provider_overlap":
                 penalty_records.append({"scope": scope, "variant": "statsbomb_xg", "shots": len(subset),
                                         **probability_scores(subset.goal, subset.statsbomb_xg)})
-    pd.DataFrame(penalty_records, columns=["scope", "variant", "shots", "log_loss", "brier"]).to_csv(output / "penalty_scores.csv", index=False)
+    pd.DataFrame(penalty_records, columns=["scope", "variant", "shots", "log_loss", "brier"]).to_csv(output / "penalty_scores.csv", index=False, lineterminator="\n")
     summary = {"provenance": provenance, "selected_variant": preferred, "test_shots": len(test),
                "test_goals": int(test.goal.sum()), "test_matches": test.match_id.nunique(),
                "test_competitions": sorted(map(int, test.competition_id.unique())),
                "provider_overlap_shots": int(predictions.statsbomb_xg.notna().sum()), "test_penalties": len(penalties)}
-    (output / "evaluation_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (output / "evaluation_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     return scores
 
 
