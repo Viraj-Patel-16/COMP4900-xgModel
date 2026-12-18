@@ -1,0 +1,36 @@
+{
+  "dataset_revision": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+  "matches_with_360_files": 425,
+  "unreadable_360_files": [
+    "3845506.json"
+  ],
+  "shots_in_360_matches": 10836,
+  "shots_with_shot_frame": 10367,
+  "seed": 42,
+  "pressure_radius_m": 3.0,
+  "provenance": {
+    "features_sha256": "aea5d78a17fee2929c07934cbf9c4e4eecba2ae76960adb86bf8fc10b057d11b",
+    "manifest_sha256": "65af0f7ddfcf9eca00ed0f1e11a27f57467dc93f23e2c09eec3e634dbb07d79c",
+    "three_sixty_sha256": "5b95d409f18ae062295064b3822649249178c36c1f775735dd19e6d696ca8498"
+  },
+  "feature_set_full360": [
+    "distance_m",
+    "angle_rad",
+    "body_part",
+    "technique",
+    "shot_type",
+    "first_time",
+    "under_pressure",
+    "keeper_distance_m",
+    "keeper_depth_m",
+    "keeper_lateral_offset_m",
+    "defenders_in_cone",
+    "nearest_defender_m",
+    "visible_area_m2",
+    "cone_visible_fraction",
+    "goal_side_opponents_360",
+    "pressure_opponents_360",
+    "cone_opponents_360",
+    "keypass_goal_side_opponents_360"
+  ]
+}
