@@ -10,14 +10,19 @@ import pandas as pd
 import sklearn
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.impute import SimpleImputer
+from sklearn.impute import MissingIndicator, SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, SplineTransformer, StandardScaler
 
 from src.features import CATEGORICAL_FEATURES, FEATURE_SETS, model_inputs
 from src.split import SEED, file_hash, load_split
+
+# Continuous inputs that receive additive cubic spline terms in the logistic model.
+SPLINE_FEATURES = ("distance_m", "angle_rad", "keeper_distance_m", "keeper_depth_m",
+                   "keeper_lateral_offset_m", "nearest_defender_m")
+SPLINE_KNOTS = 5
 
 CONFIGURATIONS = {
     "logistic_geometry": ("logistic", "geometry"),
@@ -28,15 +33,38 @@ CONFIGURATIONS = {
 }
 
 
+def logistic_numeric_transformers(numeric):
+    """Additive cubic splines for continuous inputs; flags and counts stay linear."""
+    smooth = [c for c in numeric if c in SPLINE_FEATURES]
+    linear = [c for c in numeric if c not in SPLINE_FEATURES]
+    transformers = []
+    if smooth:
+        transformers.append(("spline", Pipeline([
+            ("impute", SimpleImputer(strategy="median", keep_empty_features=True)),
+            ("spline", SplineTransformer(n_knots=SPLINE_KNOTS, degree=3, extrapolation="linear")),
+            ("scale", StandardScaler()),
+        ]), smooth))
+    if linear:
+        transformers.append(("linear", Pipeline([
+            ("impute", SimpleImputer(strategy="median", keep_empty_features=True)),
+            ("scale", StandardScaler()),
+        ]), linear))
+    # Missingness indicators are kept outside the splines.
+    transformers.append(("missing", MissingIndicator(error_on_new=False), numeric))
+    return transformers
+
+
 def make_pipeline(algorithm, feature_set):
     columns = FEATURE_SETS[feature_set]
     categorical = [c for c in columns if c in CATEGORICAL_FEATURES]
     numeric = [c for c in columns if c not in categorical]
-    numeric_steps = [("impute", SimpleImputer(strategy="median", add_indicator=True,
-                                              keep_empty_features=True))]
     if algorithm == "logistic":
-        numeric_steps.append(("scale", StandardScaler()))
-    transformers = [("numeric", Pipeline(numeric_steps), numeric)]
+        transformers = logistic_numeric_transformers(numeric)
+    else:
+        transformers = [("numeric", Pipeline([
+            ("impute", SimpleImputer(strategy="median", add_indicator=True,
+                                     keep_empty_features=True)),
+        ]), numeric)]
     if categorical:
         transformers.append(("categorical", Pipeline([
             ("impute", SimpleImputer(strategy="constant", fill_value="Missing")),

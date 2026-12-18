@@ -71,3 +71,26 @@ def test_fit_and_save(assigned, tmp_path, monkeypatch):
         assert saved["model"].predict_proba(model_inputs(assigned.iloc[:1], feature_set)).shape == (1, 2)
         assert (tmp_path / "results" / f"{name}_cv.csv").exists()
     assert (tmp_path / "models" / "training_metadata.json").exists()
+
+
+def test_logistic_uses_splines_for_continuous_inputs(assigned):
+    train = training_rows(assigned)
+    pipeline, _ = make_pipeline("logistic", "full")
+    pipeline.fit(model_inputs(train, "full"), train.goal)
+    transformers = pipeline.named_steps["preprocess"].named_transformers_
+    assert set(transformers) >= {"spline", "linear", "missing", "categorical"}
+    spline_columns = dict((name, cols) for name, _, cols in pipeline.named_steps["preprocess"].transformers_)
+    assert "distance_m" in spline_columns["spline"]
+    assert "first_time" in spline_columns["linear"]
+
+
+def test_spline_logistic_fits_nonmonotone_effect():
+    # Goal probability peaks at mid-range distance: a linear term cannot represent this.
+    rng = np.random.default_rng(0)
+    distance = rng.uniform(0, 30, 4000)
+    goal = rng.random(4000) < np.where(abs(distance - 15) < 5, .6, .05)
+    frame = pd.DataFrame({"distance_m": distance, "angle_rad": .5})
+    pipeline, _ = make_pipeline("logistic", "geometry")
+    pipeline.fit(frame, goal.astype(int))
+    p = pipeline.predict_proba(pd.DataFrame({"distance_m": [2., 15., 28.], "angle_rad": .5}))[:, 1]
+    assert p[1] > p[0] + .3 and p[1] > p[2] + .3
