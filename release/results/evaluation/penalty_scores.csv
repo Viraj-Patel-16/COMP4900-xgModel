@@ -1,0 +1,4 @@
+scope,variant,shots,log_loss,brier
+all,training_penalty_rate,216,0.5997068261440961,0.2038426250060029
+provider_overlap,training_penalty_rate,216,0.5997068261440961,0.2038426250060029
+provider_overlap,statsbomb_xg,216,0.6012565822842646,0.20437225

@@ -1,0 +1,13 @@
+feature,missing_count,missing_fraction
+distance_m,0,0.0
+angle_rad,0,0.0
+body_part,0,0.0
+technique,0,0.0
+shot_type,0,0.0
+first_time,0,0.0
+under_pressure,0,0.0
+keeper_distance_m,1096,0.010866763171984374
+keeper_depth_m,1096,0.010866763171984374
+keeper_lateral_offset_m,1096,0.010866763171984374
+defenders_in_cone,996,0.009875270181839814
+nearest_defender_m,1123,0.011134466279323406

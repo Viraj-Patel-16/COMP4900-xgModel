@@ -1,0 +1,16 @@
+{
+  "provenance": {
+    "features_sha256": "aea5d78a17fee2929c07934cbf9c4e4eecba2ae76960adb86bf8fc10b057d11b",
+    "manifest_sha256": "65af0f7ddfcf9eca00ed0f1e11a27f57467dc93f23e2c09eec3e634dbb07d79c"
+  },
+  "selected_variant": "boosting_full_raw",
+  "test_shots": 21945,
+  "test_goals": 2326,
+  "test_matches": 892,
+  "test_competitions": [
+    7,
+    37
+  ],
+  "provider_overlap_shots": 21945,
+  "test_penalties": 216
+}

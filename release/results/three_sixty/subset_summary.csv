@@ -1,0 +1,5 @@
+partition,non_penalty_shots,shots_with_360_frame,goals_with_360_frame,matches_with_360_frame,competitions
+calibration,11374,1120,108,47,9 11 43 44 53 55 72
+test,21945,1441,169,57,7
+train,54808,6475,631,263,9 11 43 44 53 55 72
+validation,11613,1196,130,50,9 11 43 53 55 72

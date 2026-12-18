@@ -1,0 +1,13 @@
+{
+  "selected_variant": "boosting_full_raw",
+  "bootstrap_replicates": 2000,
+  "seed": 42,
+  "confidence_level": 0.95,
+  "difference_direction": "candidate_minus_reference",
+  "high_confidence_errors": 665,
+  "test_shots": 21945,
+  "provenance": {
+    "features_sha256": "aea5d78a17fee2929c07934cbf9c4e4eecba2ae76960adb86bf8fc10b057d11b",
+    "manifest_sha256": "65af0f7ddfcf9eca00ed0f1e11a27f57467dc93f23e2c09eec3e634dbb07d79c"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "provenance": {
+    "features_sha256": "aea5d78a17fee2929c07934cbf9c4e4eecba2ae76960adb86bf8fc10b057d11b",
+    "manifest_sha256": "65af0f7ddfcf9eca00ed0f1e11a27f57467dc93f23e2c09eec3e634dbb07d79c"
+  },
+  "selection_metric": "validation_log_loss",
+  "best_overall": {
+    "model": "boosting_full",
+    "method": "raw"
+  },
+  "best_per_model": {
+    "boosting_full": "raw",
+    "logistic_full": "raw",
+    "logistic_event": "raw",
+    "boosting_event": "raw",
+    "logistic_geometry": "raw"
+  },
+  "calibration_shots": 11374,
+  "validation_shots": 11613,
+  "artifacts": {
+    "logistic_geometry": "f2550c8cc51b99efb0e9f71366dc15717b235e23143d67302743df5336ecfcea",
+    "logistic_event": "1c43154a905ed3520d34db74e9f497f4dcca2362a94587452bd095137213d58a",
+    "logistic_full": "331e570c545d8b20340432b4ef097b18db59a89ff29d7d98f25433a737795874",
+    "boosting_event": "4448fde864c5f0b6be7bd52cc573c47f70c11d51363c8bf86a28cc8f1815ead1",
+    "boosting_full": "c8030efd545bdaa08de7e72abd73af19707ba75acd3e936ad31e80c1880be8a2"
+  }
+}

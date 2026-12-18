@@ -1,0 +1,6 @@
+model,candidates,original_cv_log_loss,best_candidate_cv_log_loss,selected_cv_log_loss,replaced,selected_params
+logistic_geometry,7,0.2914705139980564,0.29147051399805646,0.2914705139980564,False,"{""model__C"": 0.01}"
+logistic_event,7,0.2765431233515422,0.2765176298557517,0.2765176298557517,True,"{""model__C"": 100.0}"
+logistic_full,7,0.2646424338529115,0.2643875676362003,0.2643875676362003,True,"{""model__C"": 0.03}"
+boosting_event,14,0.2751734886985836,0.2750785683608894,0.2750785683608894,True,"{""model__l2_regularization"": 0, ""model__learning_rate"": 0.025, ""model__max_iter"": 500, ""model__max_leaf_nodes"": 7}"
+boosting_full,14,0.2620301460762832,0.26181340898575856,0.26181340898575856,True,"{""model__l2_regularization"": 1, ""model__learning_rate"": 0.05, ""model__max_iter"": 200, ""model__max_leaf_nodes"": 15}"

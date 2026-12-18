@@ -1,0 +1,4 @@
+competition_id,error_type,errors
+7,low_probability_goal,271
+37,high_probability_miss,2
+37,low_probability_goal,392
