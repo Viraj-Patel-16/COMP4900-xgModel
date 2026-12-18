@@ -10,28 +10,93 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
 
 from src.calibration import METHODS, predict_variants, probability_scores
 from src.split import file_hash, load_split
 from src.train import CONFIGURATIONS
 
 N_BINS = 10
+EPS = 1e-12
 
 
-def reliability_bins(labels, probabilities, n_bins=N_BINS):
+def _validate(labels, probabilities):
     y, p = np.asarray(labels), np.asarray(probabilities, dtype=float)
     if not len(y) or len(y) != len(p) or not np.isfinite(p).all() or ((p < 0) | (p > 1)).any():
         raise ValueError("Expected aligned, nonempty labels and valid probabilities.")
-    bins = np.minimum((p * n_bins).astype(int), n_bins - 1)
+    return y, p
+
+
+def bin_ids(probabilities, n_bins=N_BINS, strategy="uniform"):
+    """Equal-width bins on [0, 1], or equal-count bins by predicted-probability rank."""
+    p = np.asarray(probabilities, dtype=float)
+    if strategy == "uniform":
+        return np.minimum((p * n_bins).astype(int), n_bins - 1)
+    if strategy == "quantile":
+        ids = np.empty(len(p), dtype=int)
+        for i, chunk in enumerate(np.array_split(np.argsort(p, kind="stable"), n_bins)):
+            ids[chunk] = i
+        return ids
+    raise ValueError(f"Unknown binning strategy: {strategy}")
+
+
+def reliability_bins(labels, probabilities, n_bins=N_BINS, strategy="uniform"):
+    y, p = _validate(labels, probabilities)
+    bins = bin_ids(p, n_bins, strategy)
     rows = []
     for i in range(n_bins):
         mask = bins == i
         n = int(mask.sum())
-        rows.append({"bin": i, "lower": i / n_bins, "upper": (i + 1) / n_bins,
+        if strategy == "uniform":
+            lower, upper = i / n_bins, (i + 1) / n_bins
+        else:
+            lower, upper = (float(p[mask].min()), float(p[mask].max())) if n else (np.nan, np.nan)
+        rows.append({"bin": i, "lower": lower, "upper": upper,
                      "shots": n, "goals": int(y[mask].sum()),
                      "mean_probability": float(p[mask].mean()) if n else np.nan,
                      "observed_rate": float(y[mask].mean()) if n else np.nan})
     return pd.DataFrame(rows)
+
+
+def calibration_metrics(labels, probabilities, n_bins=N_BINS):
+    """Discrimination and direct calibration summaries for one set of predictions.
+
+    - roc_auc: ranking quality only (insensitive to calibration).
+    - mean_bias: mean predicted minus observed goal rate (calibration-in-the-large).
+    - calibration_intercept/slope: logistic recalibration of outcomes on the
+      predicted log-odds; perfect calibration gives intercept 0 and slope 1,
+      a slope below 1 means overconfident (too extreme) predictions.
+    - ece_uniform / ece_quantile: shot-weighted mean absolute gap between
+      predicted and observed rates over equal-width / equal-count bins.
+    - brier_reliability/resolution/uncertainty: binned Murphy decomposition
+      (equal-count bins); lower reliability is better calibrated, higher
+      resolution separates shots better.
+    """
+    y, p = _validate(labels, probabilities)
+    both = len(np.unique(y)) == 2
+    result = {"roc_auc": float(roc_auc_score(y, p)) if both else np.nan,
+              "mean_bias": float(p.mean() - y.mean())}
+    if both:
+        q = np.clip(p, EPS, 1 - EPS)
+        logit = np.log(q / (1 - q)).reshape(-1, 1)
+        fit = LogisticRegression(penalty=None, max_iter=1000).fit(logit, y)
+        result["calibration_intercept"] = float(fit.intercept_[0])
+        result["calibration_slope"] = float(fit.coef_[0, 0])
+    else:
+        result["calibration_intercept"] = result["calibration_slope"] = np.nan
+    for strategy in ("uniform", "quantile"):
+        bins = reliability_bins(y, p, n_bins, strategy)
+        filled = bins.loc[bins.shots.gt(0)]
+        gap = (filled.mean_probability - filled.observed_rate).abs()
+        result[f"ece_{strategy}"] = float((gap * filled.shots).sum() / len(y))
+    filled = reliability_bins(y, p, n_bins, "quantile").query("shots > 0")
+    weights = filled.shots / len(y)
+    base = y.mean()
+    result["brier_reliability"] = float((weights * (filled.mean_probability - filled.observed_rate) ** 2).sum())
+    result["brier_resolution"] = float((weights * (filled.observed_rate - base) ** 2).sum())
+    result["brier_uncertainty"] = float(base * (1 - base))
+    return result
 
 
 def score_predictions(predictions, variants):
@@ -48,7 +113,8 @@ def score_predictions(predictions, variants):
                 rows.append({"scope": scope, "group_type": group_type, "group": group,
                              "variant": name, "shots": len(shots), "goals": int(shots.goal.sum()),
                              "matches": shots.match_id.nunique(),
-                             **probability_scores(shots.goal, shots[name])})
+                             **probability_scores(shots.goal, shots[name]),
+                             **calibration_metrics(shots.goal, shots[name])})
     return pd.DataFrame(rows)
 
 
@@ -62,6 +128,26 @@ def plot_reliability(bins, names, path, title):
     ax.set(xlim=(0, 1), ylim=(0, 1), xlabel="Mean predicted probability", ylabel="Observed goal rate", title=title)
     ax.legend(fontsize=8)
     counts.set(xlim=(0, 1), xlabel="Probability bin", ylabel="Shot count")
+    fig.tight_layout()
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+
+
+def plot_quantile_reliability(bins, names, path, title):
+    """Equal-count bins with 95% normal-approximation intervals, zoomed to the data."""
+    fig, ax = plt.subplots(figsize=(7, 6))
+    upper = 0.0
+    for name in names:
+        data = bins.loc[bins.variant.eq(name) & bins.shots.gt(0)]
+        rate = data.observed_rate
+        half = 1.96 * np.sqrt(rate * (1 - rate) / data.shots)
+        ax.errorbar(data.mean_probability, rate, yerr=half, marker="o", capsize=3, label=name)
+        upper = max(upper, data.mean_probability.max(), (rate + half).max())
+    limit = min(1.0, upper * 1.1)
+    ax.plot([0, limit], [0, limit], "--", color="gray", label="Perfect calibration")
+    ax.set(xlim=(0, limit), ylim=(0, limit), xlabel="Mean predicted probability",
+           ylabel="Observed goal rate", title=title)
+    ax.legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
@@ -104,8 +190,13 @@ def evaluate(assigned, model_dir, training_dir, output, provenance):
         if subset.empty:
             continue
         for name in variants + (["statsbomb_xg"] if scope == "provider_overlap" else []):
-            reliability.append(reliability_bins(subset.goal, subset[name]).assign(scope=scope, variant=name))
-    bins = pd.concat(reliability, ignore_index=True)
+            for strategy in ("uniform", "quantile"):
+                reliability.append(reliability_bins(subset.goal, subset[name], strategy=strategy)
+                                   .assign(scope=scope, variant=name, strategy=strategy))
+    all_bins = pd.concat(reliability, ignore_index=True)
+    all_bins.loc[all_bins.strategy.eq("quantile")].to_csv(
+        output / "reliability_bins_quantile.csv", index=False, lineterminator="\n")
+    bins = all_bins.loc[all_bins.strategy.eq("uniform")].drop(columns="strategy")
     bins.to_csv(output / "reliability_bins.csv", index=False, lineterminator="\n")
     for name in CONFIGURATIONS:
         plot_reliability(bins.loc[bins.scope.eq("all")], [f"{name}_{m}" for m in METHODS],
@@ -113,6 +204,10 @@ def evaluate(assigned, model_dir, training_dir, output, provenance):
     if predictions.statsbomb_xg.notna().any():
         plot_reliability(bins.loc[bins.scope.eq("provider_overlap")],
                          [preferred, "statsbomb_xg"], output / "reliability_provider.png", "Shared provider test shots")
+        quantile = all_bins.loc[all_bins.strategy.eq("quantile") & all_bins.scope.eq("provider_overlap")]
+        plot_quantile_reliability(quantile, [preferred, "statsbomb_xg"],
+                                  output / "reliability_provider_quantile.png",
+                                  "Shared provider test shots (equal-count bins)")
     penalties = assigned.loc[assigned.partition.eq("test") & assigned.is_penalty.eq(1)].copy()
     penalty_records = []
     probability = metadata["penalty_baseline"]["probability"]
