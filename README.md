@@ -41,7 +41,7 @@ Output directories will be created by the corresponding scripts.
 
 ## Data and evaluation
 
-The data source is [StatsBomb Open Data](https://github.com/hudl/open-data). Use and attribution must follow its published terms. The source is pinned to commit `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. The competition split is recorded in `splits/manifest.json` (commit `9819ad2`) before model training. Published research must credit StatsBomb and include its logo as requested in the upstream terms.
+The data source is [StatsBomb Open Data](https://github.com/hudl/open-data). Use and attribution must follow its published terms. The source is pinned to commit `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. The competition split is recorded in `splits/manifest.json` (commit `92db612`) before model training. Published research must credit StatsBomb and include its logo as requested in the upstream terms.
 
 Shot outcomes and provider xG are excluded from model inputs. Model tuning and calibration use development data only; final evaluation uses separate held-out competitions. Provider xG is an external reference, not a training feature.
 
