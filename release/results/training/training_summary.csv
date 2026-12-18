@@ -1,6 +1,6 @@
 model,feature_set,training_shots,training_matches,cv_log_loss,cv_brier,best_params
-logistic_geometry,geometry,54808,2148,0.2926081982579225,0.08326702526408544,"{""model__C"": 0.1}"
-logistic_event,event,54808,2148,0.27762557172397573,0.07937176084045,"{""model__C"": 1.0}"
-logistic_full,full,54808,2148,0.265216865542793,0.07589423635167535,"{""model__C"": 10.0}"
-boosting_event,event,54808,2148,0.27477809944256415,0.078883426554786,"{""model__learning_rate"": 0.05, ""model__max_iter"": 100, ""model__max_leaf_nodes"": 15}"
-boosting_full,full,54808,2148,0.2619376120245042,0.0749702439732444,"{""model__learning_rate"": 0.05, ""model__max_iter"": 200, ""model__max_leaf_nodes"": 15}"
+logistic_geometry,geometry,54808,2148,0.29147051399805646,0.08303633306918427,"{""model__C"": 0.01}"
+logistic_event,event,54808,2148,0.2765431233515422,0.07914715275655548,"{""model__C"": 10.0}"
+logistic_full,full,54808,2148,0.2646424338529115,0.07523509341373376,"{""model__C"": 0.1}"
+boosting_event,event,54808,2148,0.27517348869858366,0.079002229353254,"{""model__learning_rate"": 0.05, ""model__max_iter"": 100, ""model__max_leaf_nodes"": 15}"
+boosting_full,full,54808,2148,0.2620301460762832,0.07500408937659989,"{""model__learning_rate"": 0.05, ""model__max_iter"": 200, ""model__max_leaf_nodes"": 15}"
