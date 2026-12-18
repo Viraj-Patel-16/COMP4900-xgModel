@@ -10,7 +10,7 @@ An expected goals (xG) model for soccer using StatsBomb open event data. This pr
 - Compare predictions with StatsBomb xG on the same eligible shots.
 - Measure the contribution of shot-level freeze-frame features.
 
-Additional StatsBomb 360 context is an optional extension.
+An exploratory extension tests whether StatsBomb 360 context adds value on the shots that have a 360 frame (see [StatsBomb 360 extension](#statsbomb-360-extension)).
 
 ## Environment
 
@@ -239,6 +239,74 @@ In-match penalties are scored separately using the training-derived constant pro
 
 The first held-out evaluation (the release in the commit "Publish trained models and final experimental results") used linear logistic terms and gave the follow-up search only to the full-feature models. After that evaluation, the logistic baseline was changed to additive splines, every configuration received the same follow-up search, calibration metrics were added, and hashing was made platform-independent. Validation still made every selection, but the test set had already been scored once, so the revised comparisons should be read as a post-hoc robustness check rather than a preregistered result. The headline conclusions did not change: the selected model is the same configuration, and its test log-loss moved from 0.275975 to 0.275995.
 
+## StatsBomb 360 extension
+
+This exploratory extension asks whether StatsBomb 360 context improves held-out scores. It was designed after the main results above were final and does not change them. Run it after the main pipeline:
+
+```bash
+python -m src.three_sixty --download
+python -m pytest -q
+```
+
+`--download` adds `data/three-sixty/` to the pinned data checkout; omit it on later runs. The command builds `data/processed/three_sixty_features.csv`, trains the 360 models into `models/three_sixty/` and writes results to `results/three_sixty/`. It reuses the frozen split, the model pipelines and initial hyperparameter grids of `src.train`, and the match bootstrap of `src.analysis`, and it refuses to run if the released model was trained on different inputs.
+
+### Features
+
+360 frames attach to selected events every player in the camera's view (teammate, keeper and actor flags, no identities) and the polygon of the visible pitch area. For each shot whose own event has a 360 frame, the extension adds:
+
+| Feature | Meaning |
+| --- | --- |
+| `visible_area_m2` | Area of the visible pitch polygon (camera coverage). |
+| `cone_visible_fraction` | Share of the shot-to-goalposts triangle inside the visible area, so the reliability of the defender counts is known. |
+| `goal_side_opponents_360` | Outfield opponents closer to the goal line than the shooter. |
+| `pressure_opponents_360` | Outfield opponents within 3 m of the shooter. |
+| `cone_opponents_360` | Outfield opponents inside the shooting cone, counting players the shot freeze frame may not identify. |
+| `keypass_goal_side_opponents_360` | Outfield opponents goal-side of the ball at the shot's key pass, from that pass's 360 frame; missing when there is no key pass or no frame. |
+
+These six columns are added to the 12 full-feature inputs (feature set `full360`). They never enter `features.csv`, so the main experiment's hashes are unaffected. One 360 file at the pinned revision (`3845506.json`, UEFA Women's Euro 2022, a training match) is not valid JSON; it is listed in `summary.json` and its shots count as having no 360 frame.
+
+### Design
+
+360 frames exist for 6,475 training, 1,196 validation, 1,120 calibration and 1,441 test non-penalty shots. All 1,441 test shots are Ligue 1 (2021/22 and 2022/23, 57 matches); the FA WSL has no 360 data. Two comparisons are made, each with and without the 360 columns and with identical grids:
+
+1. **Matched subset training:** logistic and boosting models trained only on the 6,475 training shots that have a 360 frame.
+2. **All training shots:** the same configurations trained on all 54,808 training shots, with the 360 columns missing (imputed, with indicators) where no frame exists. This comparison was added after the subset-only results had been seen.
+
+Both are scored on the 1,441 test shots with a 360 frame, alongside the released main model and StatsBomb xG; the all-shots models are also scored on every test shot. Calibration is not refitted, since raw probabilities were selected in the main experiment.
+
+### Results
+
+Scores on the 1,441 360-framed test shots (169 goals). Lower log-loss and Brier are better.
+
+| Model | Training shots | Log-loss | Brier | ROC-AUC |
+| --- | ---: | ---: | ---: | ---: |
+| Logistic, full | 6,475 | 0.280783 | 0.081871 | 0.8214 |
+| Logistic, full + 360 | 6,475 | 0.278818 | 0.081528 | 0.8263 |
+| Boosting, full | 6,475 | 0.289120 | 0.084585 | 0.8092 |
+| Boosting, full + 360 | 6,475 | 0.285349 | 0.083307 | 0.8140 |
+| Logistic, full | 54,808 | 0.275216 | 0.080229 | 0.8328 |
+| Logistic, full + 360 | 54,808 | 0.273646 | 0.079975 | 0.8358 |
+| Boosting, full | 54,808 | 0.276940 | 0.080981 | 0.8289 |
+| Boosting, full + 360 | 54,808 | 0.277363 | 0.081166 | 0.8293 |
+| Released main model | 54,808 | 0.276772 | 0.080794 | 0.8279 |
+| StatsBomb xG | — | 0.279537 | 0.081977 | 0.8319 |
+
+Paired match-bootstrap differences (360 minus no 360) with 95% intervals:
+
+| Training set | Algorithm | Log-loss difference | Brier difference |
+| --- | --- | --- | --- |
+| 360 subset | Logistic | -0.001966 [-0.004262, 0.000099] | -0.000344 [-0.001039, 0.000298] |
+| 360 subset | Boosting | -0.003771 [-0.007936, 0.000486] | -0.001278 [-0.002676, 0.000092] |
+| All shots | Logistic | -0.001570 [-0.003254, 0.000173] | -0.000254 [-0.000673, 0.000177] |
+| All shots | Boosting | +0.000423 [-0.001776, 0.002547] | +0.000185 [-0.000468, 0.000826] |
+
+- The 360 columns lower both scores in three of the four comparisons, but every interval includes zero, and grouped cross-validation on the training data shows no consistent gain (the 360 columns worsen CV log-loss in three of the four configurations). The evidence does not support a reliable improvement from 360 context on this sample.
+- Training-set size matters far more: boosting trained on all shots beats the same configuration trained on the 360 subset by 0.012180 log-loss ([-0.019190, -0.005150]) and 0.003604 Brier ([-0.005856, -0.001431]) on the same test shots.
+- Adding the 360 columns to the all-shots models leaves scores on all 21,945 test shots essentially unchanged (log-loss differences of -0.00015 for both algorithms, intervals including zero), so the missing 360 values do not harm shots without a frame.
+- On these Ligue 1 shots every model has a calibration slope above 1 (between 1.03 and 1.21), meaning predictions are too cautious for this subset, the opposite of the FA WSL pattern in the main results.
+
+Limitations: the test subset is one competition and 1,441 shots, so intervals are wide; 360 frames cover only the broadcast view; the comparisons were chosen after the main results, and the all-shots comparison after the subset-only results, so the extension is exploratory. Aggregate outputs are published in `release/results/three_sixty/` and the fitted models in `release/models/three_sixty/`.
+
 ## Reproducing the reported experiment
 
 Run from the repository root in a fresh environment, with no existing generated model directories:
@@ -254,6 +322,7 @@ python -m src.tune
 python -m src.calibration --models models/tuned
 python -m src.evaluate --training models/tuned
 python -m src.analysis
+python -m src.three_sixty --download   # optional 360 extension
 ```
 
 The frozen manifest verifies the exact feature CSV bytes. Reproduce the original environment and formatting if the SHA-256 check fails; do not silently replace the committed split. The published model snapshots and aggregate results are available in `release/models/` and `release/results/`, separately from the ignored working directories, so a fresh clone can rerun the experiment without overwriting the release. Load only trusted joblib artifacts using the pinned dependencies. Raw data, processed shot tables and individual test predictions are not part of the release; obtain the data from the original source.
@@ -266,4 +335,4 @@ Data source: [StatsBomb Open Data](https://github.com/hudl/open-data), pinned re
 
 ## Status
 
-Full-corpus training, calibration, held-out evaluation and statistical analysis have been executed. The final model snapshots and aggregate outputs are published under `release/`. All 57 automated tests passed on Python 3.11.18 (Linux); the remaining warnings come from dependencies. The release includes 55 model and aggregate result files. The optional StatsBomb 360 extension was not implemented.
+Full-corpus training, calibration, held-out evaluation and statistical analysis have been executed. The final model snapshots and aggregate outputs are published under `release/`. All 64 automated tests passed on Python 3.11.18 (Linux); the remaining warnings come from dependencies. The release includes 68 model and aggregate result files. The StatsBomb 360 extension has been run as an exploratory analysis; it found no reliable improvement from 360 context.
