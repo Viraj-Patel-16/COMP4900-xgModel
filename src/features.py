@@ -22,10 +22,16 @@ FRAME_FEATURES = (
     "keeper_distance_m", "keeper_depth_m", "keeper_lateral_offset_m",
     "defenders_in_cone", "nearest_defender_m",
 )
+# Optional StatsBomb 360 context, built by src.three_sixty; not part of features.csv.
+THREE_SIXTY_FEATURES = (
+    "visible_area_m2", "cone_visible_fraction", "goal_side_opponents_360",
+    "pressure_opponents_360", "cone_opponents_360", "keypass_goal_side_opponents_360",
+)
 FEATURE_SETS = {
     "geometry": GEOMETRY_FEATURES,
     "event": EVENT_FEATURES,
     "full": EVENT_FEATURES + FRAME_FEATURES,
+    "full360": EVENT_FEATURES + FRAME_FEATURES + THREE_SIXTY_FEATURES,
 }
 FLOAT_FORMAT = "%.10g"
 METADATA = ("shot_id", "match_id", "competition_id", "season_id",

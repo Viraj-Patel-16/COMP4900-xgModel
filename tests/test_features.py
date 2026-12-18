@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.features import (FEATURE_SETS, FRAME_FEATURES, binary_flag, build_features,
+from src.features import (FEATURE_SETS, FRAME_FEATURES, THREE_SIXTY_FEATURES, binary_flag, build_features,
                           frame_features, in_shooting_cone, metric_location,
                           model_inputs, shot_geometry)
 
@@ -68,7 +68,11 @@ def test_feature_allowlists():
     assert features.loc[0, "under_pressure"] == 1
     assert features.loc[0, "goal"] == 1
     assert features.loc[0, list(FRAME_FEATURES)].isna().all()
+    # full360 needs the separate 360 table, so features.csv never carries it.
+    assert not set(THREE_SIXTY_FEATURES).intersection(features.columns)
     for key, columns in FEATURE_SETS.items():
+        if key == "full360":
+            continue
         inputs = model_inputs(features, key)
         assert tuple(inputs.columns) == columns
         assert not {"goal", "statsbomb_xg", "outcome", "end_location", "match_id"}.intersection(inputs)
