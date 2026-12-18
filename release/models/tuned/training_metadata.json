@@ -3,8 +3,8 @@
   "cv_folds": 5,
   "sklearn_version": "1.5.2",
   "provenance": {
-    "features_sha256": "d21cec82e128ba3c96fff665a49c5b0fcf45fbbff01633caceecfc0789dc358e",
-    "manifest_sha256": "b489186f63ff3f9ab5630071622bf69945b94b598722cb0c8a391bec0c404e23"
+    "features_sha256": "aea5d78a17fee2929c07934cbf9c4e4eecba2ae76960adb86bf8fc10b057d11b",
+    "manifest_sha256": "65af0f7ddfcf9eca00ed0f1e11a27f57467dc93f23e2c09eec3e634dbb07d79c"
   },
   "penalty_baseline": {
     "training_shots": 627,
@@ -13,16 +13,19 @@
   },
   "targeted_tuning": {
     "models": [
+      "logistic_geometry",
+      "logistic_event",
       "logistic_full",
+      "boosting_event",
       "boosting_full"
     ],
     "selection": "lower grouped CV log-loss than initial winner",
     "original_artifacts": {
-      "logistic_geometry": "b64433a1b0e5c9cdc30cc94c346483f9414fa8e4ea5484543a0ac54e4429395b",
-      "logistic_event": "9ac4214e31adafb50ce3de648a98baa05053f97676824814e3a63d82a71b2afc",
-      "logistic_full": "87e6ceb3dc27b70748ed0696666902837ba21ccb4dc8d9e98174d29bbcf07e75",
-      "boosting_event": "f4e51da63e6dad8e23b13776716fedb9e6db9d3c221b978ef7ecb9dfd2b40275",
-      "boosting_full": "b0fb4bd94a690527353540cdf89b6a5bd0ee5596712338955a59024dcadda6a5"
+      "logistic_geometry": "ecd5e07fab5b03fa6cc30341138e467a190eadf393fc892a831a42bd830523e3",
+      "logistic_event": "9f232baf06d9269e11b78cfcd781949c4c038056d02de6c17a01c588f42f3ad3",
+      "logistic_full": "82f1cae41b1a647d4a3cea17e29a723b18fed45d19bc51a8bc45126e3aea61f6",
+      "boosting_event": "f5e80bb5cf994c1e2fe3405f3bf861312f49b21ba9b9b46fb012f929a38742c5",
+      "boosting_full": "b085738ae7d87bdd7e3ed48506a4e4bfa8102d9a927f7f52f5fe9a3967c97e37"
     }
   }
 }

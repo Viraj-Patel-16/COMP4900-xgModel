@@ -76,7 +76,7 @@ python -m src.features
 python -m pytest -q
 ```
 
-This produces `data/processed/features.csv` and `results/data_audit/feature_missingness.csv`. All feature calculations are deterministic and use only shot-time information. Coordinates are scaled from StatsBomb's normalized 120 x 80 pitch to an assumed 105 x 68 m pitch, with a centered 7.32 m goal. Distances are therefore standardized estimates, not measurements of each stadium.
+This produces `data/processed/features.csv` and `results/data_audit/feature_missingness.csv`. All feature calculations are deterministic and use only shot-time information. Coordinates are scaled from StatsBomb's normalized 120 x 80 pitch to an assumed 105 x 68 m pitch, with a centered 7.32 m goal. Distances are therefore standardized estimates, not measurements of each stadium. Floating-point values are written with 10 significant digits so the feature file is byte-identical on every operating system.
 
 | Feature set | Model inputs |
 | --- | --- |
@@ -101,7 +101,7 @@ All seasons of the selected competitions are reserved for final testing. Remaini
 
 The primary analysis uses non-penalty shots. In-match penalties remain assigned to their match's partition for a separate assessment. No stratification or repeated seed searching is performed; each partition must contain both outcomes among non-penalty shots.
 
-The script writes `splits/manifest.json` (seed, held-out competition IDs, match IDs for every partition, and SHA-256 of the feature CSV) and `results/data_audit/split_summary.csv` (coverage and goal balance). Commit the manifest before training. Existing manifests cannot be silently overwritten, and the training/evaluation loaders must verify the feature file hash. The hash describes the exact CSV, including its formatting.
+The script writes `splits/manifest.json` (seed, held-out competition IDs, match IDs for every partition, and SHA-256 of the feature CSV) and `results/data_audit/split_summary.csv` (coverage and goal balance). Commit the manifest before training. Existing manifests cannot be silently overwritten, and the training/evaluation loaders must verify the feature file hash. CSV and JSON files are hashed after normalizing line endings to LF, so Windows, macOS and Linux checkouts produce the same hashes; all text outputs are written with LF endings and `.gitattributes` keeps them that way in the repository.
 
 ## Model training
 
@@ -114,7 +114,7 @@ python -m pytest -q
 
 Five uncalibrated configurations are fitted: logistic regression with geometry, event and full feature sets, and histogram-based gradient boosting with event and full feature sets. Each uses the same non-penalty training shots and five match-grouped cross-validation folds. Hyperparameters are selected by mean fold log-loss; mean fold Brier score is recorded as a secondary metric.
 
-Logistic regression uses L2 regularization (C in 0.01, 0.1, 1, 10) and standardized numeric inputs. Gradient boosting searches learning rates 0.05 and 0.1, maximum leaf counts 15 and 31, and 100 and 200 iterations. Automatic early stopping is disabled so no ungrouped internal validation split is used. Both use median numeric imputation with missing indicators and one-hot categorical encoding with an explicit missing category and unknown-category handling. Preprocessing is fitted within each training fold and then on the entire training partition for the selected model.
+Logistic regression uses L2 regularization (C in 0.01, 0.1, 1, 10). Continuous inputs (distance, angle and the freeze-frame distances) enter through additive cubic splines with five knots, so the interpretable baseline can bend with distance and angle; binary flags and defender counts stay linear, and missingness indicators are kept outside the splines. Gradient boosting searches learning rates 0.05 and 0.1, maximum leaf counts 15 and 31, and 100 and 200 iterations. Automatic early stopping is disabled so no ungrouped internal validation split is used. Both use median numeric imputation with missing indicators and one-hot categorical encoding with an explicit missing category and unknown-category handling. Preprocessing is fitted within each training fold and then on the entire training partition for the selected model.
 
 The separate penalty reference is the Laplace-smoothed training penalty goal rate, (goals + 1) / (shots + 2), or unavailable if there are no training penalties. The five main models are not fitted to penalties.
 
@@ -129,15 +129,15 @@ No calibration, validation-based method selection or final test scoring occurs i
 
 ## Targeted follow-up tuning
 
-Before calibration or held-out scoring, optionally run a single targeted follow-up search:
+Before calibration or held-out scoring, run a single follow-up search:
 
 ```bash
 python -m src.tune
 ```
 
-This uses the identical frozen training rows and grouped folds. Only the full-feature logistic and boosting models receive additional candidates, motivated by initial winners at search boundaries. Each grid includes the initial winner; the logistic search adds C values 30, 50 and 100, and boosting examines selected combinations of smaller learning rates and trees, more iterations (up to 500), and L2 regularization. The initial winner's CV score must reproduce before a candidate can replace it. Selection is still by mean grouped CV log-loss, with exact or near ties retaining the original model.
+This uses the identical frozen training rows and grouped folds. All five configurations receive the same algorithm-specific follow-up grid, so feature-set ablations are not confounded by unequal search effort. Each grid includes the initial winner; the logistic search adds C values 0.003, 0.03, 0.3, 3, 30 and 100 (between and beyond the initial grid), and boosting examines selected combinations of smaller learning rates and trees, more iterations (up to 500), and L2 regularization. The initial winner's CV score must reproduce before a candidate can replace it. Selection is still by mean grouped CV log-loss, with exact or near ties retaining the original model.
 
-The initial artifacts and results are left unchanged. The complete follow-up model set is saved in `models/tuned/` and its results in `results/tuning/`, including `tuning_comparison.csv` and the two targeted CV tables. Other model configurations are copied unchanged. Use fresh output paths for any deliberate repeat. The extra search budget for full models should be acknowledged as a limitation when interpreting feature ablations. This is adaptive development tuning, not independent evidence of generalization.
+The initial artifacts and results are left unchanged. The complete follow-up model set is saved in `models/tuned/` and its results in `results/tuning/`, including `tuning_comparison.csv` and one targeted CV table per configuration. Use fresh output paths for any deliberate repeat. This is adaptive development tuning, not independent evidence of generalization.
 
 If this follow-up run is used, calibrate with `python -m src.calibration --models models/tuned` and evaluate with `python -m src.evaluate --training models/tuned`. Do not perform further tuning based on held-out results.
 
@@ -164,7 +164,16 @@ python -m pytest -q
 
 All 15 variants are evaluated on the same non-penalty test shots. The primary selected variant remains the one chosen by validation log-loss; the test results must not be used to reselect models. The provider comparison uses the identical subset with available StatsBomb xG. Since the provider's training split is not known, its scores are a reference rather than proof of a fully independent head-to-head benchmark.
 
-The evaluation outputs are written to `results/evaluation/`: shot-level predictions, log-loss and Brier scores overall and by competition and shot type, ten equal-width reliability bins (including shot and goal counts), reliability diagrams per model and a matched provider comparison, separate penalty scores and a summary of the evaluated sample. Bins with zero shots have no observed rate. Small groups and sparse bins require cautious interpretation.
+The evaluation outputs are written to `results/evaluation/`: shot-level predictions, scores overall and by competition and shot type, ten equal-width reliability bins (including shot and goal counts), ten equal-count bins (`reliability_bins_quantile.csv`), reliability diagrams per model, matched provider comparisons with equal-width and equal-count bins, separate penalty scores and a summary of the evaluated sample. Bins with zero shots have no observed rate. Small groups and sparse bins require cautious interpretation.
+
+Each row of `test_scores.csv` reports:
+
+- `log_loss` and `brier`: proper scoring rules (lower is better).
+- `roc_auc`: ranking quality only; it ignores calibration.
+- `mean_bias`: mean predicted probability minus observed goal rate.
+- `calibration_intercept` and `calibration_slope`: a logistic recalibration of outcomes on the predicted log-odds. Perfect calibration gives 0 and 1; a slope below 1 means predictions are too extreme.
+- `ece_uniform` and `ece_quantile`: shot-weighted mean absolute gap between predicted and observed rates over equal-width and equal-count bins.
+- `brier_reliability`, `brier_resolution` and `brier_uncertainty`: a binned Murphy decomposition over the equal-count bins. It ignores variation inside each bin, so it is an approximation and need not reproduce the exact Brier ranking.
 
 Before loading the calibrated bundles, the evaluation verifies the frozen dataset and manifest hashes and calibrated artifact hashes. Load only trusted joblib files. Match-level bootstrap uncertainty and controlled ablation summaries are generated by the analysis step below.
 
@@ -193,7 +202,7 @@ Outputs in `results/analysis/`:
 
 ## Experimental results
 
-The full-corpus run used Python 3.10.8 and the pinned dependencies in `requirements.txt`. All 3,961 listed matches were loaded. Of 101,227 raw shots, 363 penalty-shootout shots and six invalid-location shots were excluded, leaving 100,858 eligible shots from 24 competitions and 80 competition-season entries. There were 11,082 goals, 1,118 in-match penalties, and 99,864 shots with freeze frames. Provider xG was available for every eligible shot.
+The reported run used Python 3.11.18 on Linux and the pinned dependencies in `requirements.txt`; the data audit is identical to the original Windows run on Python 3.10.8. All 3,961 listed matches were loaded. Of 101,227 raw shots, 363 penalty-shootout shots and six invalid-location shots were excluded, leaving 100,858 eligible shots from 24 competitions and 80 competition-season entries. There were 11,082 goals, 1,118 in-match penalties, and 99,864 shots with freeze frames. Provider xG was available for every eligible shot.
 
 | Partition | Matches | Non-penalty shots |
 | --- | ---: | ---: |
@@ -203,26 +212,32 @@ The full-corpus run used Python 3.10.8 and the pinned dependencies in `requireme
 | Held-out test | 892 | 21,945 |
 | Total | 3,961 | 99,740 |
 
-The initial 140 grouped CV fits and 90 follow-up fits selected full gradient boosting with learning rate 0.05, 200 iterations, 15 maximum leaf nodes and L2 regularization of 1. Its mean CV log-loss was 0.261747 (initially 0.261938). Raw probabilities were selected on the independent validation partition (log-loss 0.257237, Brier 0.073586), before test evaluation.
+The initial 140 grouped CV fits and 245 follow-up fits selected full gradient boosting with learning rate 0.05, 200 iterations, 15 maximum leaf nodes and L2 regularization of 1. Its mean CV log-loss was 0.261813 (initially 0.262030). Raw probabilities were selected on the independent validation partition (log-loss 0.257405, Brier 0.073617), before test evaluation.
 
 ### Held-out scores
 
-All scores below use the same 21,945 non-penalty shots (2,326 goals). Lower scores are better.
+All scores below use the same 21,945 non-penalty shots (2,326 goals). Raw (uncalibrated) probabilities are shown; lower log-loss, Brier and ECE are better, higher AUC is better, and a calibration slope of 1 is ideal.
 
-| Model | Raw log-loss | Raw Brier |
-| --- | ---: | ---: |
-| Logistic, geometry | 0.304791 | 0.086988 |
-| Logistic, event | 0.291264 | 0.083409 |
-| Logistic, full | 0.280174 | 0.079908 |
-| Boosting, event | 0.289636 | 0.083247 |
-| Boosting, full (validation-selected) | 0.275975 | 0.079280 |
-| StatsBomb xG | 0.278144 | 0.078705 |
+| Model | Log-loss | Brier | ROC-AUC | Calibration slope | ECE (equal-count) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Logistic, geometry | 0.304703 | 0.086828 | 0.7253 | 0.902 | 0.0093 |
+| Logistic, event | 0.291587 | 0.083305 | 0.7650 | 0.898 | 0.0064 |
+| Logistic, full | 0.280037 | 0.079535 | 0.7901 | 0.931 | 0.0049 |
+| Boosting, event | 0.289575 | 0.083200 | 0.7684 | 0.928 | 0.0077 |
+| Boosting, full (validation-selected) | 0.275995 | 0.079343 | 0.7972 | 0.956 | 0.0075 |
+| StatsBomb xG | 0.278144 | 0.078705 | 0.7912 | 0.955 | 0.0096 |
 
-The selected model reduces log-loss by approximately 9.45% and Brier score by 8.86% relative to the geometry baseline. Its paired differences against StatsBomb are -0.002169 in log-loss (95% interval [-0.004702, 0.000272]) and +0.000575 in Brier score ([-0.000057, 0.001226]). Neither interval excludes zero; superiority or equivalence is not established.
+The selected model reduces log-loss by approximately 9.42% and Brier score by 8.62% relative to the geometry baseline. Its paired differences against StatsBomb are -0.002149 in log-loss (95% interval [-0.004679, 0.000237]) and +0.000638 in Brier score ([-0.000002, 0.001292]). Neither interval excludes zero; superiority or equivalence is not established. The selected model ranks shots slightly better (AUC 0.797 vs 0.791) and has almost no overall bias (mean bias +0.00002 vs -0.0058 for StatsBomb, which under-predicts on these competitions), while StatsBomb's small Brier advantage appears to come from more confident predictions for the clearest chances (39 of its test predictions exceed 0.9, against 14 for the selected model).
 
-Event metadata and freeze-frame additions improve both metrics in the paired analysis. No post-hoc calibration variant shows a supported improvement over its corresponding raw model across the 20 calibration-related metric comparisons; 11 marginal intervals indicate deterioration and nine include zero. These are score comparisons, not direct tests of perfect calibration. The selected model has good descriptive agreement in the heavily populated low-probability bins, but high-probability bins have limited support. The intervals are unadjusted for multiplicity, conditional on the selected competitions and fixed models; the extra tuning budget for full models also limits strict ablation interpretation. The provider's training data are unknown.
+By competition, the selected model is well calibrated on Ligue 1 (slope 1.04) but too extreme on the FA Women's Super League (slope 0.89); StatsBomb shows a similar but smaller pattern (1.01 and 0.91).
+
+Event metadata and freeze-frame additions improve both log-loss and Brier in the paired analysis, for both algorithms. With equal follow-up tuning for every configuration, boosting improves log-loss over the spline logistic model on matching feature sets, but its Brier differences include zero. No post-hoc calibration variant shows a supported improvement over its corresponding raw model across the 20 calibration-related metric comparisons; 12 marginal intervals indicate deterioration and eight include zero. Isotonic regression lowers the calibration slope of every model, consistent with overfitting the calibration partition. The intervals are unadjusted for multiplicity and conditional on the selected competitions and fixed models. The provider's training data are unknown.
 
 In-match penalties are scored separately using the training-derived constant probability. The 216 test penalties yield log-loss 0.599707 and Brier 0.203843 versus 0.601257 and 0.204372 for StatsBomb; this comparison is descriptive.
+
+### Revision history of the experiment
+
+The first held-out evaluation (the release in the commit "Publish trained models and final experimental results") used linear logistic terms and gave the follow-up search only to the full-feature models. After that evaluation, the logistic baseline was changed to additive splines, every configuration received the same follow-up search, calibration metrics were added, and hashing was made platform-independent. Validation still made every selection, but the test set had already been scored once, so the revised comparisons should be read as a post-hoc robustness check rather than a preregistered result. The headline conclusions did not change: the selected model is the same configuration, and its test log-loss moved from 0.275975 to 0.275995.
 
 ## Reproducing the reported experiment
 
@@ -251,4 +266,4 @@ Data source: [StatsBomb Open Data](https://github.com/hudl/open-data), pinned re
 
 ## Status
 
-Full-corpus training, calibration, held-out evaluation and statistical analysis have been executed. The final model snapshots and aggregate outputs are published under `release/`. All 46 automated tests passed on Python 3.10.8 (Windows); 15 non-fatal dependency warnings were reported. The release includes 50 model and aggregate result files. The optional StatsBomb 360 extension was not implemented.
+Full-corpus training, calibration, held-out evaluation and statistical analysis have been executed. The final model snapshots and aggregate outputs are published under `release/`. All 57 automated tests passed on Python 3.11.18 (Linux); the remaining warnings come from dependencies. The release includes 55 model and aggregate result files. The optional StatsBomb 360 extension was not implemented.
