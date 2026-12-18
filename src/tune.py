@@ -1,4 +1,4 @@
-"""Extend the full-feature model searches while retaining the initial run."""
+"""Extend every model's search with the same follow-up budget, keeping the initial run."""
 
 import argparse
 import json
@@ -15,14 +15,20 @@ from src.features import model_inputs
 from src.split import SEED, file_hash, load_split
 from src.train import CONFIGURATIONS, grouped_folds, make_pipeline, training_rows
 
-TARGETS = ("logistic_full", "boosting_full")
+# Every configuration receives the same algorithm-specific follow-up grid, so
+# feature-set ablations are not confounded by unequal tuning budgets.
+TARGETS = tuple(CONFIGURATIONS)
 
 
 def candidate_grid(name, incumbent):
     """Include the initial winner and a small set of targeted alternatives."""
-    if name == "logistic_full":
-        candidates = [{"model__C": c} for c in (30.0, 50.0, 100.0)]
-    elif name == "boosting_full":
+    if name not in CONFIGURATIONS:
+        raise ValueError(f"Not a targeted model: {name}")
+    algorithm = CONFIGURATIONS[name][0]
+    if algorithm == "logistic":
+        # Values between and beyond the initial grid (0.01, 0.1, 1, 10).
+        candidates = [{"model__C": c} for c in (0.003, 0.03, 0.3, 3.0, 30.0, 100.0)]
+    elif algorithm == "boosting":
         settings = [
             (.05, 300, 15, 0), (.05, 500, 15, 0),
             (.025, 200, 15, 0), (.025, 300, 15, 0), (.025, 500, 15, 0),
@@ -109,7 +115,7 @@ def tune(assigned, original_models, original_results, output_models, output_resu
     for name, (search, results, replace) in searches.items():
         results.to_csv(output_results / f"{name}_targeted_cv.csv", index=False, lineterminator="\n")
         if replace:
-            joblib.dump({"model": search.best_estimator_, "feature_set": "full",
+            joblib.dump({"model": search.best_estimator_, "feature_set": CONFIGURATIONS[name][1],
                          "provenance": provenance}, output_models / f"{name}.joblib")
             summary.loc[name, "cv_log_loss"] = -search.best_score_
             summary.loc[name, "cv_brier"] = results.iloc[search.best_index_].mean_cv_brier
