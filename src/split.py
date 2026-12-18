@@ -12,12 +12,20 @@ SEED = 42
 PARTITIONS = ("train", "validation", "calibration", "test")
 
 
+TEXT_SUFFIXES = {".csv", ".json"}
+
+
 def file_hash(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    """SHA-256 of a file; text files are hashed with LF line endings.
+
+    Normalizing CRLF to LF keeps provenance checks identical across Windows,
+    macOS and Linux checkouts. Binary artifacts are hashed byte for byte.
+    """
+    path = Path(path)
+    data = path.read_bytes()
+    if path.suffix.lower() in TEXT_SUFFIXES:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def validate_rows(shots):
@@ -105,10 +113,10 @@ def main():
             raise ValueError("Existing split differs; refusing to overwrite the frozen manifest.")
     else:
         args.manifest.parent.mkdir(parents=True, exist_ok=True)
-        args.manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        args.manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     summary = summarize(assign_partitions(shots, manifest))
     args.summary.parent.mkdir(parents=True, exist_ok=True)
-    summary.to_csv(args.summary, index=False)
+    summary.to_csv(args.summary, index=False, lineterminator="\n")
     print(summary.to_string(index=False))
 
 

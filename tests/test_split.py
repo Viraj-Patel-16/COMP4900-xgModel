@@ -64,3 +64,15 @@ def test_frozen_input(shots, tmp_path):
     path.write_text(path.read_text() + "\n")
     with pytest.raises(ValueError, match="differs"):
         load_split(path, config)
+
+
+def test_text_hash_ignores_line_endings(tmp_path):
+    lf, crlf = tmp_path / "lf.json", tmp_path / "crlf.json"
+    lf.write_bytes(b'{\n  "a": 1\n}\n')
+    crlf.write_bytes(b'{\r\n  "a": 1\r\n}\r\n')
+    assert file_hash(lf) == file_hash(crlf)
+    # Binary artifacts keep exact byte hashing.
+    a, b = tmp_path / "a.joblib", tmp_path / "b.joblib"
+    a.write_bytes(b"x\ny")
+    b.write_bytes(b"x\r\ny")
+    assert file_hash(a) != file_hash(b)

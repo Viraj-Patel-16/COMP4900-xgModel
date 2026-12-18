@@ -1,0 +1,11 @@
+# Keep text files byte-identical across platforms so provenance hashes match.
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.txt text eol=lf
+
+# Binary artifacts
+*.joblib binary
+*.png binary

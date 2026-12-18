@@ -107,16 +107,16 @@ def tune(assigned, original_models, original_results, output_models, output_resu
     shutil.copytree(original_models, output_models)
     shutil.copytree(original_results, output_results)
     for name, (search, results, replace) in searches.items():
-        results.to_csv(output_results / f"{name}_targeted_cv.csv", index=False)
+        results.to_csv(output_results / f"{name}_targeted_cv.csv", index=False, lineterminator="\n")
         if replace:
             joblib.dump({"model": search.best_estimator_, "feature_set": "full",
                          "provenance": provenance}, output_models / f"{name}.joblib")
             summary.loc[name, "cv_log_loss"] = -search.best_score_
             summary.loc[name, "cv_brier"] = results.iloc[search.best_index_].mean_cv_brier
             summary.loc[name, "best_params"] = json.dumps(search.best_params_, sort_keys=True)
-    summary.reset_index().to_csv(output_results / "training_summary.csv", index=False)
+    summary.reset_index().to_csv(output_results / "training_summary.csv", index=False, lineterminator="\n")
     report = pd.DataFrame(decisions)
-    report.to_csv(output_results / "tuning_comparison.csv", index=False)
+    report.to_csv(output_results / "tuning_comparison.csv", index=False, lineterminator="\n")
     metadata["targeted_tuning"] = {
         "models": list(TARGETS),
         "selection": "lower grouped CV log-loss than initial winner",
@@ -124,7 +124,7 @@ def tune(assigned, original_models, original_results, output_models, output_resu
                                for name in CONFIGURATIONS},
     }
     (output_models / "training_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n",
-                                                        encoding="utf-8")
+                                                        encoding="utf-8", newline="\n")
     return report
 
 

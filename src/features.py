@@ -27,6 +27,7 @@ FEATURE_SETS = {
     "event": EVENT_FEATURES,
     "full": EVENT_FEATURES + FRAME_FEATURES,
 }
+FLOAT_FORMAT = "%.10g"
 METADATA = ("shot_id", "match_id", "competition_id", "season_id",
             "competition_name", "season_name", "is_penalty", "goal", "statsbomb_xg")
 
@@ -148,11 +149,13 @@ def main():
     args = parser.parse_args()
     features = build_features(pd.read_csv(args.shots, keep_default_na=False, na_values=[""]))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    features.to_csv(args.output, index=False)
+    # Fixed precision keeps the file byte-identical across platforms, where
+    # math library results can differ in the last binary digit.
+    features.to_csv(args.output, index=False, lineterminator="\n", float_format=FLOAT_FORMAT)
     args.audit.parent.mkdir(parents=True, exist_ok=True)
     missing = model_inputs(features, "full").isna().sum().rename("missing_count").to_frame()
     missing["missing_fraction"] = missing["missing_count"] / len(features)
-    missing.to_csv(args.audit, index_label="feature")
+    missing.to_csv(args.audit, index_label="feature", lineterminator="\n")
     print(f"Wrote {len(features)} shots to {args.output}")
 
 

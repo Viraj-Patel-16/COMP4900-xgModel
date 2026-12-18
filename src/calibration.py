@@ -84,14 +84,14 @@ def calibrate_models(assigned, model_dir, output, results, provenance):
             records.append({"model": name, "method": method, "shots": len(validation),
                             **probability_scores(validation.goal, probabilities)})
     scores = pd.DataFrame(records).sort_values(["log_loss", "model", "method"])
-    scores.to_csv(results / "validation_scores.csv", index=False)
+    scores.to_csv(results / "validation_scores.csv", index=False, lineterminator="\n")
     best = scores.drop_duplicates("model")
     selection = {"provenance": provenance, "selection_metric": "validation_log_loss",
                  "best_overall": best.iloc[0][["model", "method"]].to_dict(),
                  "best_per_model": dict(zip(best.model, best.method)),
                  "calibration_shots": len(calibration), "validation_shots": len(validation),
                  "artifacts": {name: file_hash(output / f"{name}.joblib") for name in CONFIGURATIONS}}
-    (output / "selection.json").write_text(json.dumps(selection, indent=2) + "\n", encoding="utf-8")
+    (output / "selection.json").write_text(json.dumps(selection, indent=2) + "\n", encoding="utf-8", newline="\n")
     return scores
 
 
